@@ -19,6 +19,20 @@ python3 -m http.server 8080 --bind localhost --directory frontend
 
 Visit [the dashboard](http://localhost:8080/). Stop with Ctrl+C. A browser may limit storage for files opened directly. Keep the same hostname and port to reuse local preferences.
 
+## Prebuilt image
+
+The [public GHCR package](https://github.com/Outlain/orbit/pkgs/container/orbit) contains Linux AMD64 and ARM64 images. Docker selects the image for the host CPU. Use the following commands on Linux with Docker and `getent`. No source checkout is required.
+
+```sh
+export ORBIT_BIND="$(getent ahostsv4 localhost | awk 'NR==1 {print $1}')"
+docker pull ghcr.io/outlain/orbit:v0.1.0
+docker run --rm --name orbit --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p "${ORBIT_BIND:?Missing loopback address}:8080:8080" ghcr.io/outlain/orbit:v0.1.0
+```
+
+Leave this terminal open while using the dashboard. Stop with Ctrl+C. Use an explicit version tag for reproducible upgrades. Keep an earlier image tag available for rollback.
+
 ## Docker Compose with a local build
 
 The commands below assume Linux with Docker Engine, the Compose plugin and `getent`. Run them from the repository root. The bind variable selects a local IPv4 loopback address. Compose stops if the variable is missing. In a new shell, set it again before using Compose.
@@ -34,20 +48,6 @@ Open [Orbit](http://localhost:8080/). To use a different local port, set `ORBIT_
 ```sh
 docker compose -f deploy/compose.yaml down
 ```
-
-## Prebuilt image
-
-The release target is [GitHub Container Registry](https://github.com/Outlain/orbit/pkgs/container/orbit). Check that the selected version is listed and public before pulling. If the package is unavailable, the source build above works without registry credentials for Orbit.
-
-```sh
-export ORBIT_BIND="$(getent ahostsv4 localhost | awk 'NR==1 {print $1}')"
-docker pull ghcr.io/outlain/orbit:v0.1.0
-docker run --rm --name orbit --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 \
-  --cap-drop ALL --security-opt no-new-privileges:true \
-  -p "${ORBIT_BIND:?Missing loopback address}:8080:8080" ghcr.io/outlain/orbit:v0.1.0
-```
-
-Leave this terminal open while using the dashboard. Stop with Ctrl+C. Use an explicit version tag for reproducible upgrades. Keep an earlier image tag available for rollback.
 
 ## Verification
 

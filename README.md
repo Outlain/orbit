@@ -14,16 +14,19 @@ python3 -m http.server 8080 --bind localhost --directory frontend
 
 Open [Orbit](http://localhost:8080/) or [try a flat map with three origins and two boats](http://localhost:8080/?view=map&markers=boats&vpn=demo). Stop the server with Ctrl+C.
 
-### Docker
+### Docker from GitHub Container Registry
 
-From a checkout, run these commands on a Linux host with Docker Compose.
+The [public image](https://github.com/Outlain/orbit/pkgs/container/orbit) supports Linux AMD64 and ARM64. On Linux, pull the version you want and start it on the local machine. This path requires no checkout, GitHub sign-in or local build.
 
 ```sh
+docker pull ghcr.io/outlain/orbit:v0.1.0
 export ORBIT_BIND="$(getent ahostsv4 localhost | awk 'NR==1 {print $1}')"
-docker compose -f deploy/compose.yaml up -d --build
+docker run --rm --name orbit --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p "${ORBIT_BIND:?Missing loopback address}:8080:8080" ghcr.io/outlain/orbit:v0.1.0
 ```
 
-Visit [the dashboard](http://localhost:8080/). The [installation guide](docs/INSTALLATION.md) covers local builds, the versioned container, verification and removal.
+Open [the dashboard](http://localhost:8080/). Press Ctrl+C to stop the container. For a persistent service, local modifications or a source build, see the [Docker Compose and installation guide](docs/INSTALLATION.md).
 
 ## What to explore
 

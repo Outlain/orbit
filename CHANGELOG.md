@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a public image pull check against the tagged frontend and made the prebuilt image the first Docker option.
+
 ## v0.1.0 — Visualization prototype
 
 - Added a standalone simulation for Bitcoin Core, Monero and XRP Ledger, with combined and per-node dashboards.

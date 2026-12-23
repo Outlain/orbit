@@ -67,3 +67,19 @@ jobs:
           docker buildx imagetools inspect "$image"
           gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
             -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+
+      - name: Verify the public image without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(cat VERSION)"
+          image="ghcr.io/outlain/orbit:$tag"
+          export DOCKER_CONFIG="$(mktemp -d)"
+          docker pull "$image"
+          revision=$(git rev-parse --verify "refs/tags/$tag^{commit}" 2>/dev/null || echo "$GITHUB_SHA")
+          test "$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$image")" = "$revision"
+          # A development commit may differ from the most recent tagged release.
+          snapshot=$(mktemp -d)
+          git archive "$revision" frontend | tar -x -C "$snapshot"
+          cd "$snapshot"
+          sh "$GITHUB_WORKSPACE/deploy/smoke.sh" "$image"
