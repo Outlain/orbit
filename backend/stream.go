@@ -128,7 +128,7 @@ func (h *hub) stream(w http.ResponseWriter, r *http.Request) {
 	n.online = false
 	n.effective = 0
 	n.history.reset()
-	h.notify()
+	h.publish(n, nil)
 	h.mu.Unlock()
 	defer func() {
 		h.mu.Lock()
@@ -137,11 +137,11 @@ func (h *hub) stream(w http.ResponseWriter, r *http.Request) {
 			n.conn = nil
 			n.online = false
 			n.history.reset()
-			h.notify()
+			h.publish(n, nil)
 		}
 	}()
 	go h.sendPoll(ctx, ws, n, c)
-	var raw M
+	var raw, previousSafe M
 	var since time.Time
 	// Allow short network bursts while bounding sustained work per collector.
 	lastRead, budget := time.Now(), 20.0
@@ -177,13 +177,22 @@ func (h *hub) stream(w http.ResponseWriter, r *http.Request) {
 		}
 		online := raw != nil && object(raw["app"])["rpc_status"] != "unreachable"
 		var safe M
+		var update *peerUpdate
 		if online {
 			safe = h.geo.clean(raw)
+			if f.Type == "delta" && previousSafe != nil {
+				update = compactPeers(previousSafe, safe, id, f.MS, now)
+			}
 		}
+		previousSafe = safe
 		h.mu.Lock()
 		if n.conn != c || ctx.Err() != nil {
 			h.mu.Unlock()
 			return
+		}
+		if !online && !n.online && n.effective == f.MS {
+			h.mu.Unlock()
+			continue
 		}
 		n.online = online
 		n.effective = f.MS
@@ -194,7 +203,7 @@ func (h *hub) stream(w http.ResponseWriter, r *http.Request) {
 		} else {
 			n.history.reset()
 		}
-		h.notify()
+		h.publish(n, update)
 		h.mu.Unlock()
 	}
 }

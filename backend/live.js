@@ -34,7 +34,7 @@
   const scopes={blocks_undo:'Blocks and undo',database:'Database',data_dir:'Ledger data',unknown:'Storage'}
   const networks=['ipv4','ipv6','tor','i2p']
   const networkLabel=p=>kinds[p.network]||'Unknown'
-  let stream,feed='Connecting',panelPeer,lastEvent=0
+  let stream,feed='Connecting',panelPeer,lastEvent=0,locationChange=false
   const byID=new Map()
 
   // Use different keys for cities sharing a name. Keep GPS data independent of
@@ -66,7 +66,9 @@
     const cities=[originKey(src?.ipv4),originKey(src?.ipv6)]
     const status=cities.map(c=>c?'up':'unknown')
     const fallback=baseLocations(n).fallback
+    const prior=n.origin?.city
     n.origin=resolveOrigin({...vpn,cities,status,fallback},n.origin,Math.floor(Date.now()/1000))
+    if(prior!==n.origin.city)locationChange=true
   }
   function origins(){for(const n of nodes)origin(n)}
 
@@ -91,7 +93,7 @@
       p.age=entry.age_s;p.latency=entry.latency_ms
       p.origin=entry.direction==='inbound'?'Inbound':entry.direction==='outbound'?'Outbound':'Unknown'
       next.set(p.id,p)
-      if((view<0||view===n.i)&&p.k!==4&&vpnFor(n,network)){
+      if((view<0?nodeShown(n):view===n.i)&&p.k!==4&&vpnFor(n,network)){
         if(rx)pulses.push({p,tx:false,bytes:rx,start:dotClock})
         if(tx)pulses.push({p,tx:true,bytes:tx,start:dotClock})
       }
@@ -126,7 +128,7 @@
     if(feed!=='Live')return feed
     return n.connected?'Awaiting node':'Offline'
   }
-  function receive(rows){
+  function receive(rows,changedIDs,resetIDs){
     feed='Live'
     lastEvent=performance.now()
     const roster=rows.filter(row=>coinPrefs.some(c=>c.ticker===row.coin))
@@ -150,9 +152,17 @@
         if($('#live-peer'))modal.close()
       }
     }
-    for(const row of roster)updateNode(byID.get(row.id),row)
-    if(changed)render()
-    else refresh()
+    if(!changed&&changedIDs?.size===0)return
+    for(const row of roster){
+      if(!changed&&changedIDs&&!changedIDs.has(row.id))continue
+      const n=byID.get(row.id)
+      if(resetIDs?.has(row.id))n.waiting=true
+      updateNode(n,row)
+    }
+    if(changed){
+      render()
+      refreshOrganizer()
+    }else refresh(changedIDs)
   }
   function disconnect(message){
     feed=message
@@ -169,12 +179,11 @@
     stream?.close()
     lastEvent=performance.now()
     if(document.hidden){disconnect('Paused');return}
-    const events=stream=new EventSource('/api/live')
-    events.onmessage=e=>{
-      if(events===stream&&!document.hidden)receive(JSON.parse(e.data).nodes||[])
-    }
-    events.onerror=()=>{if(events===stream)disconnect('Reconnecting')}
-    events.addEventListener('expired',()=>{events.close();location.reload()})
+    const events=stream=orbitFeed((rows,changedIDs,resetIDs)=>{
+      if(events===stream&&!document.hidden)receive(rows,changedIDs,resetIDs)
+    },()=>{
+      if(events===stream)disconnect('Reconnecting')
+    },()=>location.reload())
   }
 
   // Reuse the simulator's cube art and gesture handling. Only reported blocks
@@ -256,28 +265,34 @@
     }
     n.animate=false
   }
-  function updateOverview(){
+  function updateOverview(changedIDs){
     const reporting=nodes.filter(n=>!n.waiting)
     const total=reporting.reduce((sum,n)=>sum+Number(n.snapshot.chain.storage_bytes),0)
     const complete=reporting.length&&reporting.every(n=>n.snapshot.chain.storage_bytes!=null)
-    const limited=reporting.some(n=>n.snapshot.peers.detail!=='complete')||shown.some(p=>p.origin==='Unknown')
+    const limited=active.some(n=>!n.waiting&&n.snapshot.peers.detail!=='complete')||shown.some(p=>p.origin==='Unknown')
     const stats=[complete?bytes(total):'—',...['Inbound','Outbound'].map(direction=>{
       const count=shown.filter(p=>p.origin===direction).length
-      if(!reporting.length||(!count&&limited))return '—'
+      if(!active.some(n=>!n.waiting)||(!count&&limited))return '—'
       return (limited?'≥ ':'')+number(count)
     })]
     $('.stats').querySelectorAll('b').forEach((el,i)=>setText(el,stats[i]))
     setText($('#health'),feed!=='Live'?feed+'…':!nodes.length?'Ready to pair':
       reporting.length+' of '+nodes.length+' nodes reporting')
     $('#health').classList.toggle('is-down',feed!=='Live'||reporting.length!==nodes.length)
-    document.querySelectorAll('.cards .card').forEach((el,i)=>updateCard(el,nodes[i]))
+    if(locationChange&&routePrefs.groupBy==='location'&&nodes.some(n=>n.cardGroup!==nodeLocation(n))){
+      drawLiveCards()
+      changedIDs=null
+    }
+    for(const n of nodes){
+      if(!changedIDs||changedIDs.has(n.id))updateCard(n.card,n)
+    }
     if(!nodes.length){
       const empty=$('.live-empty')
       empty.hidden=feed!=='Live'
       if(!empty.hidden)empty.querySelector('button').onclick=()=>$('#manage').click()
     }
   }
-  function refresh(){
+  function refresh(changedIDs){
     shown=active.flatMap(n=>[...n.connections.values()])
     pulses=pulses.filter(({p})=>p.n.connections.get(p.id)===p).slice(-2000)
     const reporting=active.filter(n=>!n.waiting)
@@ -291,22 +306,25 @@
       drawBreakdown(ringCount,view<0,missingRows)
     }
     const note=$('#location-note')
-    const missing=active.some(n=>!n.waiting&&n.peerCount&&!n.origin.city)
+    const missing=active.filter(n=>!n.waiting&&n.peerCount&&!n.origin.city).length
     const limited=!missingRows&&reporting.some(n=>n.snapshot.peers.detail!=='complete')
     const unlocated=shown.length&&shown.every(p=>p.k===4)
     note.hidden=!missing&&!limited&&!unlocated
     if(!note.hidden){
-      setText(note,missing?'No node origin · Choose a fallback in Settings':
+      setText(note,missing?'Missing origin for '+missing+(missing===1?' node':' nodes')+' · Choose a fallback in Settings':
         limited?'Limited peer details · View reports':'No peer locations · View connections')
       note.onclick=missing?()=>$('#settings').click():limited?insights:()=>list()
     }
-    if(view<0)updateOverview()
+    if(view<0)updateOverview(changedIDs)
     else updateIndividual(nodes[view])
+    if(locationChange){
+      locationChange=false
+      refreshOrganizer()
+    }
   }
   function render(){
-    for(const n of nodes)n.color=n.profile.color
+    renderRoster()
     const n=nodes[view]
-    active=n?[n]:nodes.slice()
     pulses=[]
     disconnectTrack()
     showTools(false)
@@ -314,14 +332,6 @@
     document.title=(n?n.name:'All nodes')+' · Live • Orbit'
     document.body.style.setProperty('--accent',n?.color||'#b69aff')
     document.body.style.setProperty('--globe',n?.color||routePrefs.globe)
-    $('nav').innerHTML=['All nodes',...nodes.map(x=>x.name)].map((s,i)=>
-      '<button class="'+(view===i-1?'active':'')+'">'+(i?coin(i-1):'')+'<span>'+escape(s)+'</span></button>').join('')
-    document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>changePage(i-1))
-    const bar=$('nav'),current=$('nav .active')
-    if(current&&bar.scrollWidth>bar.clientWidth){
-      bar.scrollLeft+=current.getBoundingClientRect().left-bar.getBoundingClientRect().left+
-        (current.offsetWidth-bar.clientWidth)/2
-    }
     $('#kicker').textContent='Live network'
     $('.title h1').textContent='All nodes'
     $('#note').textContent=nodes.length+(nodes.length===1?' node':' nodes')
@@ -331,15 +341,23 @@
     delete $('.ring').dataset.breakdown
     delete $('.cards').dataset.recent
     $('.cards').replaceChildren()
-    if(!n){
-      $('.cards').innerHTML=nodes.map(node=>'<button class="card" style="--coin:'+node.color+'">'+
+    if(!n)drawLiveCards()
+    refresh()
+  }
+  function drawLiveCards(){
+    if(!nodes.length){
+      $('.cards').innerHTML='<div class="live-empty panel"><strong>Connect your first node</strong><p>Pair a collector to see its real peers and blocks here.</p><button class="pill">Manage nodes</button></div>'
+      return
+    }
+    activityCards(node=>'<button class="card" data-index="'+node.i+'" style="--coin:'+node.color+'">'+
         '<div class="row"><div class="flex">'+coin(node.i)+'<div><strong>'+escape(node.name)+'</strong><small></small></div></div>'+
         '<span class="ok"></span></div><div class="data">'+[node.ticker==='XRP'?'Ledger':'Height','Peers','Storage']
-          .map(k=>'<div><small>'+k+'</small><b></b></div>').join('')+'</div><div class="strip"></div></button>').join('')||
-        '<div class="live-empty panel"><strong>Connect your first node</strong><p>Pair a collector to see its real peers and blocks here.</p><button class="pill">Manage nodes</button></div>'
-      document.querySelectorAll('.cards .card').forEach((el,i)=>el.onclick=()=>changePage(i))
-    }
-    refresh()
+          .map(k=>'<div><small>'+k+'</small><b></b></div>').join('')+'</div><div class="strip"></div></button>')
+    document.querySelectorAll('.cards .card').forEach(card=>{
+      const n=nodes[card.dataset.index]
+      n.card=card
+      n.cardGroup=nodeLocation(n)
+    })
   }
   function peerValues(p){
     const connected=byID.get(p.n.id)===p.n&&p.n.connections.get(p.id)===p
@@ -415,7 +433,7 @@
       field('Base fee',m.base_fee_xrp==null?'—':m.base_fee_xrp+' XRP')
   }
   function reports(){
-    return active.map(n=>{
+    return (view<0?nodes:active).map(n=>{
       const s=n.snapshot
       let html='<h3 style="color:'+n.color+'">'+escape(n.name)+'</h3>'+
         field('Status',status(n))+field('Last report',age(n.lastSeen))+

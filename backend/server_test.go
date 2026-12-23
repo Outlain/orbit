@@ -115,7 +115,7 @@ func TestAccess(t *testing.T) {
 		t.Fatalf("cross-origin response %d", r.StatusCode)
 	}
 	request(t, c, "PATCH", api, "", 415)
-	request(t, c, "PATCH", api, strings.Repeat("x", 8193), 413)
+	request(t, c, "PATCH", api, strings.Repeat("x", settingsLimit+1), 413)
 	request(t, c, "PATCH", api, `{"projection":"map","rpc":true}`, 400)
 	request(t, c, "PATCH", api, `{"projection":"<script>"}`, 400)
 	if body := request(t, c, "GET", api, "", 200); !strings.Contains(body, `"revision":0`) {

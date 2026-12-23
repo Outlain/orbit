@@ -8,7 +8,7 @@ import (
 
 func checkSettings(t *testing.T, current, patch, want string) {
 	t.Helper()
-	data, err := mergeSettings([]byte(current), []byte(patch))
+	data, err := mergeSettings([]byte(current), []byte(patch), false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,12 +65,12 @@ func TestMergeSettingsRejectInvalidInput(t *testing.T) {
 		`{"mode":"node","mode":"single"}`, `{"vpn":{"BTC":"Miami","\u0042TC":"Tokyo"}}`,
 		`{"rate":1,"unknown":false}`,
 	} {
-		got, err := mergeSettings([]byte(`{"mining":true}`), []byte(invalid))
+		got, err := mergeSettings([]byte(`{"mining":true}`), []byte(invalid), false)
 		if err == nil || got != nil {
 			t.Errorf("invalid patch %q returned %s, %v", invalid, got, err)
 		}
 	}
-	if _, err := mergeSettings([]byte(`{"rate":null}`), []byte(`{"rate":1}`)); err == nil {
+	if _, err := mergeSettings([]byte(`{"rate":null}`), []byte(`{"rate":1}`), false); err == nil {
 		t.Error("accepted invalid stored settings")
 	}
 }

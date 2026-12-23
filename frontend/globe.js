@@ -163,6 +163,14 @@ const homes=projectOrigins()
 hits=[]
 const shared=!single&&routePrefs.mode==='single'
 const markers=placeMarkers(ocean,single),links=new Map(),placed=new Map()
+// Shared destinations need distinct paths even for two nodes of one coin.
+// Bound the spread so a crowded route stays near its actual endpoint.
+function lane(key,color){
+  if(!placed.has(key))placed.set(key,new Map())
+  const routes=placed.get(key)
+  if(!routes.has(color))routes.set(color,routes.size)
+  return routes.get(color)
+}
 function route(p,i){
   p.path=null
   if(p.k===4)return
@@ -179,7 +187,8 @@ function route(p,i){
     const point=markers[p.k-2]
     if(!point)return
     x=point[0];y=point[1]
-    const offset=shared||single?0:(p.n.kind-.5)*20
+    const rank=shared||single?0:lane('private'+p.k+city,color)
+    const offset=[0,16,-16,32,-32,8,-8,24,-24][rank%9]
     const span=flat?Math.min(52,worldMap.height*.13):ocean?Math.min(44,r*.22):Math.min(42,w*.06)
     bend=(p.k===2?-span:span)+offset
   }else{
@@ -189,11 +198,13 @@ function route(p,i){
     if(!single){
       // A country lookup can put many peers at the same point. Offset only
       // distinct routes to avoid drifting far away from the real location.
-      const key=x+','+y
-      if(!placed.has(key))placed.set(key,new Set())
-      const routes=placed.get(key)
-      routes.add(color)
-      x+=[...routes].indexOf(color)*(compact?5:7)
+      const rank=lane(x+','+y,color)
+      if(rank){
+        const radius=Math.min(18,Math.sqrt(rank)*(compact?5:7))
+        const angle=(rank-1)*2.4 // Golden angle, in radians.
+        x+=Math.cos(angle)*radius
+        y+=Math.sin(angle)*radius
+      }
     }
     bend=-Math.min(88,Math.hypot(x-a,y-b)*.37)-i%3*4
   }

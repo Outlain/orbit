@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),icon=d=>'<svg viewBox="0 0 24 24"><path d="
 // Keep the palette available even before pairing or when a coin has no instances.
 const coinPrefs=[['Bitcoin','BTC','#ff9c41'],['Monero','XMR','#ac83ff'],['XRP','XRP','#5fadff']]
   .map(([name,ticker,color],i)=>({name,ticker,color,i,kind:i}))
-const nodes=liveMode?[]:coinPrefs
+const nodes=liveMode?[]:coinPrefs.map(profile=>({...profile,profile}))
 if(!liveMode){
   const examples=[[978412,'1.04 TB','Bitcoin Core',600,'18d 7h',349],[3821750,'238 GB','monerod',120,'12d 3h',78],[109145453,'74 GB','xrpld',4,'6d 21h',1]]
   nodes.forEach((n,i)=>{
@@ -130,12 +130,21 @@ const vpnCities={
 const vpnDefaults={shared:'Amsterdam',BTC:'Miami',XMR:'Amsterdam',XRP:'São Paulo',shared6:'',BTC6:'',XMR6:'',XRP6:'',sharedBackup:'London',BTCBackup:'London',XMRBackup:'London',XRPBackup:'London'}
 if(liveMode)for(const key of Object.keys(vpnDefaults))if(key.endsWith('Backup'))vpnDefaults[key]=''
 const projections=['globe','map'],markerStyles=['satellites','islands','boats']
-const routePrefs={projection:'globe',mode:'node',color:'#b69aff',globe:'#af8eff',spinSpeed:1,spinMode:'swing',spinDirection:'east',dotSize:'volume',dotSpeed:1,pollMs:250,markers:'satellites',privateLines:'dashed'}
+const routePrefs={groupBy:'none',nodeColors:{},groups:{},hiddenNodes:{},projection:'globe',mode:'node',color:'#b69aff',globe:'#af8eff',spinSpeed:1,spinMode:'swing',spinDirection:'east',dotSize:'volume',dotSpeed:1,pollMs:250,markers:'satellites',privateLines:'dashed'}
 routePrefs.vpn={vpnMode:'shared',split:false,preferred:0,privateVia:'auto',delay:60,remember:true,...vpnDefaults}
 const colorKey='orbit.route-colors.v1'
 const isHex=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)
 try{
   const saved=hosted?hosted.settings:JSON.parse(localStorage.getItem(colorKey))
+  if(['none','coin','location','custom'].includes(saved?.groupBy))routePrefs.groupBy=saved.groupBy
+  for(const key of ['nodeColors','groups','hiddenNodes']){
+    for(const [id,value] of Object.entries(saved?.[key]||{})){
+      if(liveMode?!/^[a-f0-9]{24}$/.test(id):!coinPrefs.some(n=>n.ticker===id))continue
+      const valid=key==='nodeColors'?value===''||isHex(value):
+        key==='hiddenNodes'?typeof value==='boolean':typeof value==='string'&&value.length<=40
+      if(valid)routePrefs[key][id]=value
+    }
+  }
   if([.3,1,2].includes(saved?.rate))rate=saved.rate
   if(typeof saved?.mining==='boolean')mining=saved.mining
   if(saved?.vpn?.vpnMode==='separate')routePrefs.vpn.vpnMode='separate'
@@ -190,7 +199,9 @@ function clearPreview(key){
 }
 function displayPrefs(){
   const palette=Object.fromEntries(coinPrefs.map(n=>[n.ticker,n.color]))
-  const settings={...routePrefs,vpn:{...routePrefs.vpn},palette,rate,mining}
+  const settings={...routePrefs,palette,rate,mining}
+  // Keep the previous snapshot independent of the mutable per-node objects.
+  for(const key of ['vpn','nodeColors','groups','hiddenNodes'])settings[key]={...routePrefs[key]}
   if(params.has('view'))settings.projection=baseView.projection
   if(params.has('markers'))settings.markers=baseView.markers
   return settings
@@ -398,7 +409,7 @@ $('#settings').onclick=()=>{
 }
 function insights(){
   if(liveMode)return hosted.live?.insights()
-  const historical=peers.filter(p=>active.includes(p.n));openPanel('Insights',line('Received',amount(historical.reduce((s,p)=>s+p.rx,0)))+line('Sent',amount(historical.reduce((s,p)=>s+p.tx,0)))+'<p>Traffic totals since demo start</p>'+active.map(n=>'<h3 style="color:'+n.color+';margin:20px 0 10px">'+n.name+'</h3>'+line('Software',n.software)+line('Uptime',n.up)+[line('Mempool','18,724 transactions')+line('Fee estimate','6 sat/vB'),line('Transaction pool','137 transactions')+(mining?line('XMRig · Solo','1.18 kH/s')+line('P2Pool','Inactive'):''),line('Ledger history','24 hours')+line('Trusted validators','35')+line('Quorum','28')][n.i]).join(''))}
+  const inspected=view<0?nodes:active;const historical=peers.filter(p=>inspected.includes(p.n));openPanel('Insights',line('Received',amount(historical.reduce((s,p)=>s+p.rx,0)))+line('Sent',amount(historical.reduce((s,p)=>s+p.tx,0)))+'<p>Traffic totals since demo start</p>'+inspected.map(n=>'<h3 style="color:'+n.color+';margin:20px 0 10px">'+n.name+'</h3>'+line('Software',n.software)+line('Uptime',n.up)+[line('Mempool','18,724 transactions')+line('Fee estimate','6 sat/vB'),line('Transaction pool','137 transactions')+(mining?line('XMRig · Solo','1.18 kH/s')+line('P2Pool','Inactive'):''),line('Ledger history','24 hours')+line('Trusted validators','35')+line('Quorum','28')][n.i]).join(''))}
 $('#insights').onclick=insights
 function strip(n){return '<div class="strip">'+Array.from({length:12},(_,i)=>'<span class="block" style="opacity:'+(.36+.64*i/11)+'"></span>').join('')+'<span class="block pending" title="Awaiting next update"></span></div>'}
 const pages=liveMode?[]:['#bitcoin','#monero','#xrp']
@@ -431,7 +442,8 @@ function displayNode(n){
 }
 function render(){
 if(liveMode)return hosted.live?.render()
-active=nodes.filter(n=>view<0||view===n.i);pulses=[];let n=nodes[view],all=!n
+renderRoster()
+pulses=[];let n=nodes[view],all=!n
 $('#test-target').value=view
 $('#test-target').disabled=!all
 refreshTest()
@@ -441,16 +453,16 @@ document.body.classList.toggle('individual',!all)
 document.title=all?'Orbit • Node monitor':n.name+' Node • Orbit'
 document.body.style.setProperty('--accent',n?.color||'#b69aff')
 document.body.style.setProperty('--globe',n?.color||routePrefs.globe)
-$('nav').innerHTML=['All nodes',...nodes.map(x=>x.name)].map((s,i)=>'<button class="'+(view===i-1?'active':'')+'">'+(i?coin(i-1):icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'))+s+'</button>').join('')
-document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>changePage(i-1))
 $('#kicker').textContent=all?'Network overview':n.software+' · Mainnet'
 $('.title h1').textContent=all?'All nodes':n.name+' node'
 $('.section h2').textContent=all?'Node activity':view===2?'Latest Ledgers':'Latest Blocks'
 if(n){displayNode(n);refreshConnections();return}
 $('#identity').innerHTML=''
-$('.cards').innerHTML=nodes.map(n=>'<button class="card" style="--coin:'+n.color+'"><div class="row"><div class="flex">'+coin(n.i)+'<div><strong>'+n.name+'</strong><small>'+n.software+'</small></div></div><span class="ok"></span></div><div class="data"><div><small>'+(n.i===2?'Ledger':'Block height')+'</small><b id="h'+n.i+'">'+fmt(n.height)+'</b></div><div><small>Peers</small><b class="peer-count"></b></div><div><small>Storage</small><b>'+n.size+'</b></div></div><div id="s'+n.i+'">'+strip(n)+'</div></button>').join('')
-document.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>changePage(i))
+drawSimulationCards()
 refreshConnections()
+}
+function drawSimulationCards(){
+  activityCards(n=>'<button class="card" data-index="'+n.i+'" style="--coin:'+n.color+'"><div class="row"><div class="flex">'+coin(n.i)+'<div><strong>'+n.name+'</strong><small>'+n.software+'</small></div></div><span class="ok"></span></div><div class="data"><div><small>'+(n.i===2?'Ledger':'Block height')+'</small><b id="h'+n.i+'">'+fmt(n.height)+'</b></div><div><small>Peers</small><b class="peer-count"></b></div><div><small>Storage</small><b>'+n.size+'</b></div></div><div id="s'+n.i+'">'+strip(n)+'</div></button>')
 }
 function drawBreakdown(total,all,unreported=0){
   updateMarkers()
@@ -498,12 +510,13 @@ if(!all){
 const synced=nodes.filter(n=>!n.waiting).length
 $('#health').textContent=synced+' of 3 nodes synced'
 $('#health').classList.toggle('is-down',synced!==3)
-document.querySelectorAll('.card').forEach((el,i)=>{
+document.querySelectorAll('.card').forEach(el=>{
+  const i=+el.dataset.index
   const down=nodes[i].waiting
   el.classList.toggle('is-down',down)
   const mode=nodes[i].trial.peers
   el.querySelector('.ok').textContent=mode==='all'?'Synced':peerModes[mode][0]
-  el.querySelector('.peer-count').textContent=shown.filter(p=>p.n===nodes[i]).length
+  el.querySelector('.peer-count').textContent=peers.filter(p=>p.n===nodes[i]&&connected(p)).length
 })
 $('.stats').innerHTML=[['Total storage','1.35 TB'],['Inbound',shown.filter(p=>p.origin==='Inbound').length],['Outbound',shown.filter(p=>p.origin==='Outbound').length]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')
 }

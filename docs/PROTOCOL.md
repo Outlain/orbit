@@ -1,6 +1,6 @@
 # Orbit monitoring protocol
 
-This page describes the v1.0.0-beta.1 implementation. The [snapshot schema](../shared/node-snapshot.schema.json) has its own format version. See [the adapter reference](COLLECTOR.md) for what each daemon supplies.
+This page describes the v1.0.0-beta.2 implementation. The [snapshot schema](../shared/node-snapshot.schema.json) has its own format version. See [the adapter reference](COLLECTOR.md) for what each daemon supplies.
 
 ## Agent connection
 
@@ -44,9 +44,44 @@ Sign in over HTTPS on TCP 8443 by default. Each operation below requires the das
 | --- | --- |
 | `GET` or `PATCH /api/settings` | Simulation profile. Send changed fields only. |
 | `GET` or `PATCH /api/live/settings` | Live profile. The corresponding change streams are `/api/events` and `/api/live/events`. |
-| `GET /api/live` | Server-sent events with complete, redacted current views. Slow clients can skip intermediate states. |
+| `GET /api/live?compact=1` | Default browser stream with a full roster followed by compact updates. |
+| `GET /api/live` | Beta.1 compatibility stream with complete redacted views on each change. |
 | `GET /api/nodes` | Registrations, health, fingerprint and database availability. |
 | `POST /api/invite` | Supply `name` and `coin` (BTC, XMR or XRP) to obtain a short-lived code. |
 | `POST /api/node` | Supply `id` and `action` (pause, resume, revoke or poll). For poll include `poll_ms`. Zero restores the global default. |
 | `GET /api/history` | Provide `id` and `hours` (1, 24, 168 or 720) as query parameters for [minute summaries](DATABASE.md). |
 | `POST /api/backup` or `POST /api/restore` | Multipart form with dashboard key, archive passphrase and optional history choice or encrypted archive. See [recovery](BACKUP.md). |
+
+### Compact browser stream
+
+The [hub](../backend/feed.go) and [browser decoder](../backend/feed.js) use server-sent events over the existing authenticated HTTPS connection. Each viewer keeps an independent position in the stream. The agent protocol is unchanged.
+
+| Payload field | Meaning |
+| --- | --- |
+| `nodes` | Full ordered list, including an empty list. Starts a subscription and replaces it on membership changes. Reset the expected sequence number to 1. |
+| `seq` | Increments by one for each subsequent event, including heartbeats. |
+| `updates` | Per-node changes with `id`, `last_seen`, `sampled_at`, `effective_ms` and optional `counters`. |
+| `counters` | Each entry is an array of peer index, received bytes, sent bytes, age in seconds and latency in milliseconds. Cumulative bytes remain decimal strings or null. Peer indexes apply only to the current node baseline. |
+| `replace` | Full current rows for specific nodes, for example after a topology change, pause or metadata refresh. Replace the old row in place. |
+| `reset` | IDs with a gap between measurements. Take a new baseline without animating that gap. |
+
+The server builds counter changes from redacted reports only. If peer order, identity, network, location or direction changes, it sends a replacement row. The viewer keeps the latest state for all nodes. Missing optional arrays mean no changes of that kind. A malformed sequence or unusable peer reference causes a fresh subscription. An expired browser session requires sign-in again.
+
+The hub batches closely spaced changes to about 30 events per second at most per compact connection, independent of agent sampling frequency. It keeps the latest change per node and a revision per viewer and node. It can replace an outdated row for a slow viewer without accumulating an unbounded queue.
+
+### Display settings
+
+`groupBy` accepts `none`, `coin`, `location` and `custom`. The maps `groups`, `nodeColors` and `hiddenNodes` use the collector ID for live nodes and a coin ticker for the simulator. The key stays stable when a node changes position in the directory. Updates merge at the individual key. Use an empty string to clear a label or color override, and false to restore map visibility. The server validates keys, types, label lengths and colors, rejects duplicate or unknown fields and accepts at most 128 KiB per patch.
+
+A simulation preference update can look like this.
+
+```json
+{
+  "groupBy": "custom",
+  "groups": {"BTC": "Primary", "XMR": "Primary"},
+  "nodeColors": {"BTC": "#529aff"},
+  "hiddenNodes": {"XRP": true}
+}
+```
+
+Search text and the selected node stay local to each viewer.

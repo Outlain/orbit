@@ -35,6 +35,8 @@ type node struct {
 	effective int
 	report    M // immutable sanitized report, replaced on each sample
 	history   accumulator
+	revision  uint64
+	update    *peerUpdate
 }
 type connection struct {
 	cancel context.CancelFunc
@@ -90,7 +92,7 @@ func openHub(db *sql.DB, frontend fs.FS, geoPath string) (*hub, error) {
 	if err = db.QueryRow("SELECT revision,settings FROM live_settings WHERE id=1").Scan(&h.live.state.Revision, &saved); err != nil {
 		return nil, err
 	}
-	if h.live.state.Settings, err = mergeSettings(nil, saved); err != nil {
+	if h.live.state.Settings, err = mergeSettings(nil, saved, true); err != nil {
 		return nil, err
 	}
 	var raw []byte
@@ -163,7 +165,7 @@ func (h *hub) saveRegistration(reg registration) error {
 		n.report = nil
 		n.history = accumulator{}
 	}
-	h.notify()
+	h.publish(n, nil)
 	h.signalPoll()
 	return nil
 }
@@ -197,24 +199,33 @@ type view struct {
 	Report    M          `json:"snapshot"`
 }
 
+func (n *node) view(withReports bool) view {
+	v := view{registration: n.registration, Connected: n.conn != nil, Online: n.online, Effective: n.effective}
+	v.KeyHash = ""
+	if !n.last.IsZero() {
+		last := n.last
+		v.LastSeen = &last
+	}
+	if withReports {
+		v.Report = n.report
+	}
+	return v
+}
+
 func (h *hub) views(withReports bool) []view {
 	list := make([]view, 0, len(h.nodes))
 	for _, n := range h.nodes {
 		if withReports && n.State == "revoked" {
 			continue
 		}
-		v := view{registration: n.registration, Connected: n.conn != nil, Online: n.online, Effective: n.effective}
-		v.KeyHash = ""
-		if !n.last.IsZero() {
-			last := n.last
-			v.LastSeen = &last
-		}
-		if withReports {
-			v.Report = n.report
-		}
-		list = append(list, v)
+		list = append(list, n.view(withReports))
 	}
-	sort.Slice(list, func(i, j int) bool { return list[i].Created.Before(list[j].Created) })
+	sort.Slice(list, func(i, j int) bool {
+		if list[i].Created.Equal(list[j].Created) {
+			return list[i].ID < list[j].ID
+		}
+		return list[i].Created.Before(list[j].Created)
+	})
 	return list
 }
 func (d *dashboard) admin(w http.ResponseWriter, r *http.Request) {
@@ -304,18 +315,27 @@ func (d *dashboard) liveFeed(w http.ResponseWriter, r *http.Request) {
 	defer func() { h.mu.Lock(); h.viewers--; h.signalPoll(); h.mu.Unlock() }()
 	ctl := http.NewResponseController(w)
 	defer ctl.SetWriteDeadline(time.Time{})
+	compact := r.URL.Query().Get("compact") == "1"
+	var cursor feedCursor
 	ticker := time.NewTicker(10 * time.Second)
 	defer ticker.Stop()
 	for {
-		ctl.SetWriteDeadline(time.Now().Add(10 * time.Second))
+		sent := time.Now()
+		ctl.SetWriteDeadline(sent.Add(10 * time.Second))
 		if !d.signedIn(r) {
 			io.WriteString(w, "event: expired\ndata: {}\n\n")
 			return
 		}
 		h.mu.Lock()
-		list, changed := h.views(true), h.changed
+		changed := h.changed
+		var event any
+		if compact {
+			event = cursor.next(h)
+		} else {
+			event = M{"nodes": h.views(true)}
+		}
 		h.mu.Unlock()
-		data, err := json.Marshal(M{"nodes": list})
+		data, err := json.Marshal(event)
 		if err != nil {
 			return
 		}
@@ -327,6 +347,15 @@ func (d *dashboard) liveFeed(w http.ResponseWriter, r *http.Request) {
 		case <-r.Context().Done():
 			return
 		case <-changed:
+			// A busy fleet can wake the viewer hundreds of times per second.
+			// Batch adjacent changes to at most 30 data updates per second.
+			if delay := time.Second/30 - time.Since(sent); compact && delay > 0 {
+				select {
+				case <-r.Context().Done():
+					return
+				case <-time.After(delay):
+				}
+			}
 		case <-ticker.C:
 		}
 	}

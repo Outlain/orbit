@@ -129,7 +129,7 @@ body:not(.individual) .node-only,.individual .title,.individual .stats,.individu
 @media(min-width:1100px) and (max-height:895px){
   .individual header>div{min-height:68px;justify-content:flex-end}
   .individual .brand{display:none}
-  .individual nav{margin-right:auto;margin-left:clamp(223px,22vw,302px)}
+  .individual:not(.hosted) #node-nav{margin-right:auto;margin-left:clamp(223px,22vw,302px)}
   .individual nav button{padding:9px 12px}
   .individual .node-head{position:absolute;top:0;margin:0;height:68px;width:min(1220px,93%);padding-right:171px;pointer-events:none}
   .individual .node-head .flex{gap:8px}
@@ -140,7 +140,7 @@ body:not(.individual) .node-only,.individual .title,.individual .stats,.individu
   .individual .scene{height:clamp(479px,calc(100svh - 317px),555px)}
 }
 @media(min-width:1100px) and (max-width:1190px) and (max-height:895px){
-  .individual nav{margin-left:217px}
+  .individual:not(.hosted) #node-nav{margin-left:217px}
   .individual nav button{padding-inline:8px}
   .individual .node-head{padding-right:163px}
   .individual .node-head button{padding-inline:9px}

@@ -8,7 +8,7 @@ The dashboard uses one SQLite database in its persistent volume. Run one dashboa
 | Browser sessions and invitations | Memory | Session expiry, successful use of an invitation or restart |
 | Collector signing authority | `issuer` in `orbit.db` | Lifetime of the installation, sensitive private material |
 | Node name, coin, identity, status, polling override | `collectors` | Persistent, including revocations |
-| Display and sampling preferences | `simulation_settings` and `live_settings` | Until changed |
+| Display and sampling preferences, grouping, per-node colors and map visibility | `simulation_settings` and `live_settings` | Until changed |
 | Peer details and connection counters | Memory | Active session or last known dashboard state |
 | Aggregated statistics | `minutes` | Rolling 30 days |
 

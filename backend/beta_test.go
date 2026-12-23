@@ -170,10 +170,14 @@ func TestHistoryAndBackup(t *testing.T) {
 	if err := d.hub.saveRegistration(retired); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.hub.live.update([]byte(`{"globe":"#123abc"}`)); err != nil {
+	prefs, err := json.Marshal(M{"globe": "#123abc", "groupBy": "custom", "groups": M{n.ID: "Standby"}, "nodeColors": M{n.ID: "#cd73ff"}, "hiddenNodes": M{n.ID: true}})
+	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.update([]byte(`{"markers":"boats"}`)); err != nil {
+	if _, err := d.hub.live.update(prefs); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.update([]byte(`{"markers":"boats","groupBy":"coin","groups":{"XMR":"Demo"}}`)); err != nil {
 		t.Fatal(err)
 	}
 	data := fixture(t)

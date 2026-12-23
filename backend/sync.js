@@ -45,6 +45,12 @@
         delete prefs[key]
       }
     }
+    // A settings event can update a single node without changing its neighbors.
+    for(const key of ['nodeColors','groups','hiddenNodes']){
+      if(!prefs[key])continue
+      Object.assign(routePrefs[key],prefs[key])
+      delete prefs[key]
+    }
     Object.assign(routePrefs,prefs)
     if('autoRotate' in prefs)spin=prefs.autoRotate
     if('pollMs' in prefs&&!pollChoices.includes(Number(params.get('poll')))){
@@ -57,6 +63,7 @@
     }
     previous=displayPrefs()
     render()
+    window.refreshOrganizer?.()
     syncProjection()
     draw()
     if(modal.open&&$('#sync-status')){
@@ -86,9 +93,10 @@
     pending={}
     status()
     try{
+      const body=JSON.stringify(patch)
       const response=await fetch(api+'/settings',{
         method:'PATCH',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(patch),keepalive:true,signal:AbortSignal.timeout(12000)
+        body,keepalive:new TextEncoder().encode(body).length<60000,signal:AbortSignal.timeout(12000)
       })
       if(response.status===401)return signIn()
       if(!response.ok)throw Error('Settings write failed')

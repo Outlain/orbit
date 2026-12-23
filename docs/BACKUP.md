@@ -13,14 +13,16 @@ Orbit reads a consistent logical SQLite snapshot, compresses it in memory and en
 
 | Included | Managed separately |
 | --- | --- |
-| Simulation and live settings | Dashboard key and browser HTTPS certificate |
+| Simulation and live settings, including group labels, color overrides and overview visibility | Dashboard key and browser HTTPS certificate |
 | Collector names, public key references, overrides and revocations | Local collector private identities and configurations |
 | The internal collector CA and its signing key | Wallets, node credentials and blockchain files |
 | Optional retained minute summaries | Browser sessions, pending invitations, live peer details and geolocation database |
 
+Beta.2 can read an encrypted beta.1 export. New grouping and visibility settings start at their defaults on those imports. Use beta.2 for recovery of beta.2 archives. Group names can reveal information about how you organize systems, so keep archives and dashboard access private.
+
 ## Restore onto a new server
 
-1. Start the same beta on a separate **fresh volume**. Keep the collector port inaccessible to existing agents during recovery. Use a distinct Compose project name when testing a second installation. Never have two production issuers active for the same collectors.
+1. Start the same version on a separate **fresh volume**. Keep the collector port inaccessible to existing agents during recovery. Use a distinct Compose project name when testing a second installation. Never have two production issuers active for the same collectors.
 2. Verify the destination browser certificate and sign in using the **destination** dashboard key. Go directly to **Manage → Backups → Restore instead**. Changing settings or pairing a node makes this volume ineligible for restore.
 3. Select the encrypted archive. Provide the destination dashboard key and the original archive passphrase. Choose **Restore on this dashboard**. Authentication, format and content checks run before the database transaction can commit. A wrong passphrase, corrupted file or existing configuration stops recovery.
 4. Verify the restored settings and sample history. The destination keeps its own browser key and certificate. Restart the dashboard and check its logged collector CA fingerprint against your trusted record from the original server.

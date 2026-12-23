@@ -211,11 +211,11 @@ func (d *dashboard) importArchive(src io.Reader, pass string) error {
 	if err != nil {
 		return err
 	}
-	sim, err := mergeSettings(nil, m.Simulation)
+	sim, err := mergeSettings(nil, m.Simulation, false)
 	if err != nil {
 		return err
 	}
-	live, err := mergeSettings(nil, m.Live)
+	live, err := mergeSettings(nil, m.Live, true)
 	if err != nil {
 		return err
 	}

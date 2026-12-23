@@ -56,7 +56,7 @@ func openStore(dir string) (*store, error) {
 		err = db.QueryRow("SELECT revision, settings FROM simulation_settings WHERE id=1").Scan(&s.state.Revision, &saved)
 	}
 	if err == nil {
-		s.state.Settings, err = mergeSettings(nil, saved)
+		s.state.Settings, err = mergeSettings(nil, saved, false)
 	}
 	if err != nil {
 		db.Close()
@@ -74,7 +74,7 @@ func (s *store) current() (snapshot, <-chan struct{}) {
 func (s *store) update(patch []byte) (snapshot, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	next, err := mergeSettings(s.state.Settings, patch)
+	next, err := mergeSettings(s.state.Settings, patch, s.live)
 	if err != nil || bytes.Equal(next, s.state.Settings) {
 		return s.state, err
 	}

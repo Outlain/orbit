@@ -7,7 +7,13 @@ import (
 	"io"
 	"regexp"
 	"slices"
+	"unicode"
+	"unicode/utf16"
+	"unicode/utf8"
 )
+
+// A bulk change can touch colors, visibility and group names for every node.
+const settingsLimit = 128 << 10
 
 var errInvalidSettings = errors.New("invalid dashboard settings")
 
@@ -37,6 +43,7 @@ func optionalCity(value any) bool {
 // behind its speed labels. JSON numbers decode as float64.
 var settingRules = map[string]map[string]func(any) bool{
 	"": {
+		"groupBy":       settingChoice("none", "coin", "location", "custom"),
 		"projection":    settingChoice("globe", "map"),
 		"mode":          settingChoice("node", "single"),
 		"color":         validColor,
@@ -78,16 +85,38 @@ var settingRules = map[string]map[string]func(any) bool{
 	},
 }
 
+// Match the browser's maxlength. Empty strings explicitly reset the override.
+func validGroupLabel(v any) bool {
+	label, ok := v.(string)
+	if !ok || len(label) > 160 {
+		return false
+	}
+	length := 0
+	for _, r := range label {
+		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
+			return false
+		}
+		length += utf16.RuneLen(r)
+	}
+	return length <= 40
+}
+
+var nodeSettingRules = map[string]func(any) bool{
+	"groups":      validGroupLabel,
+	"nodeColors":  func(v any) bool { return v == "" || validColor(v) },
+	"hiddenNodes": settingChoice(true, false),
+}
+
 // mergeSettings builds a fresh object so a rejected patch cannot change the
 // stored state. Missing fields stay absent until a browser explicitly sets them.
-func mergeSettings(current, patch []byte) ([]byte, error) {
+func mergeSettings(current, patch []byte, live bool) ([]byte, error) {
 	out := make(map[string]any)
 	if len(current) == 0 {
 		current = []byte("{}")
 	}
 	for _, data := range [][]byte{current, patch} {
 		d := json.NewDecoder(bytes.NewReader(data))
-		if !readSettings(d, out, "") {
+		if len(data) > settingsLimit || !utf8.Valid(data) || !readSettings(d, out, "", live) {
 			return nil, errInvalidSettings
 		}
 		if _, err := d.Token(); err != io.EOF {
@@ -98,8 +127,8 @@ func mergeSettings(current, patch []byte) ([]byte, error) {
 }
 
 // Read tokens to reject repeated names, even if a duplicate has different
-// JSON escaping. Only the two known groups can contain nested objects.
-func readSettings(d *json.Decoder, dst map[string]any, group string) bool {
+// JSON escaping. Only the named preference maps may nest, one level deep.
+func readSettings(d *json.Decoder, dst map[string]any, group string, live bool) bool {
 	if t, err := d.Token(); err != nil || t != json.Delim('{') {
 		return false
 	}
@@ -111,18 +140,24 @@ func readSettings(d *json.Decoder, dst map[string]any, group string) bool {
 			return false
 		}
 		seen[key] = true
-		if group == "" && (key == "palette" || key == "vpn") {
+		if group == "" && (key == "palette" || key == "vpn" || nodeSettingRules[key] != nil) {
 			nested, _ := dst[key].(map[string]any)
 			if nested == nil {
 				nested = make(map[string]any)
 			}
-			if !readSettings(d, nested, key) {
+			if !readSettings(d, nested, key, live) || len(nested) > 256 {
 				return false
 			}
 			dst[key] = nested
 			continue
 		}
 		valid := settingRules[group][key]
+		if rule := nodeSettingRules[group]; rule != nil {
+			if live && !idPattern.MatchString(key) || !live && !validCoin(key) {
+				return false
+			}
+			valid = rule
+		}
 		value, err := d.Token()
 		if err != nil || valid == nil || !valid(value) {
 			return false

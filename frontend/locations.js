@@ -215,6 +215,7 @@ function refreshTest(){
 function applyLocations(skip=[]){
   if(testLinks.includes(demo))clearPreview('vpn')
   for(const n of nodes)resolveNode(n,skip.includes(n))
+  if(view<0&&routePrefs.groupBy==='location')drawSimulationCards()
   refreshConnections()
   refreshTest()
 }
@@ -222,7 +223,17 @@ let locationTime=0
 function tickLocations(){
   locationTime++
   if(!nodes.some(n=>n.origin.remaining))return
-  for(const n of nodes)if(n.origin.remaining)resolveNode(n)
+  let changed=false
+  for(const n of nodes)if(n.origin.remaining){
+    const previous=n.origin.city
+    resolveNode(n)
+    if(n.origin.city!==previous)changed=true
+  }
+  if(changed)refreshOrganizer()
+  if(changed&&view<0&&routePrefs.groupBy==='location'){
+    drawSimulationCards()
+    refreshConnections()
+  }
   refreshTest()
   if(!modal.open)return
   if(detail)updatePeerOrigin()

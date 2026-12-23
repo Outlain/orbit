@@ -36,7 +36,9 @@ Arrows show the flow of readings. The agents start connections to both their loc
 | Optional XRP data directory scan | At most hourly |
 | Storage | One transaction at a UTC minute boundary |
 
-Only one sampling loop runs per collector, regardless of browser count. The collector reports its effective interval and slows down after expensive calls. The browser receives full redacted views. Many peers and viewers can increase network and rendering costs. Test on your own deployment before choosing the fastest interval.
+Only one sampling loop runs per collector, regardless of browser count. The collector reports its effective interval and slows down after expensive calls. The browser starts from a complete redacted roster. It then receives [compact changes](PROTOCOL.md#compact-browser-stream) with updated counters or affected rows. A slow connection can skip intermediate readings. Orbit resets the affected animation baseline on gaps. Each additional viewer still costs bandwidth. Test on your own deployment before choosing the fastest interval.
+
+Hiding nodes filters the combined visualization. The dashboard continues receiving their readings, keeping history and updating their cards. A hidden node can be opened immediately. Use Pause in Manage if you intend to stop a collector from reporting.
 
 ## Modes and storage
 

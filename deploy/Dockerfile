@@ -15,6 +15,7 @@ RUN set -eu; mkdir -m 700 /state; touch /state/.keep; \
     while read -r name dir; do \
       test -n "$name" || continue; mkdir -p "/notices/$name"; cp "$dir"/LICENSE* "/notices/$name/"; \
     done < /tmp/modules
+ARG ORBIT_TEST_BANDWIDTH=0
 RUN go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/orbit ./backend && \
     go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/orbit-agent ./collector/cmd/orbit-agent && \
     ORBIT_TEST_SERVER=/out/orbit ORBIT_TEST_AGENT=/out/orbit-agent go test -mod=readonly -count=1 ./... && \

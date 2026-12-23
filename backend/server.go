@@ -36,6 +36,9 @@ var adminJS []byte
 //go:embed admin.css
 var adminCSS []byte
 
+//go:embed feed.js
+var feedJS []byte
+
 //go:embed live.js
 var liveJS []byte
 
@@ -87,7 +90,7 @@ func (d *dashboard) handler(frontend fs.FS) (http.Handler, error) {
 		if r.URL.Path == "/live" {
 			profile = d.hub.live
 			mode = "live"
-			scripts += `<script src="/live.js"></script>`
+			scripts += `<script src="/feed.js"></script><script src="/live.js"></script>`
 		} else if r.URL.RawQuery == "" && d.hub.hasNodes() {
 			http.Redirect(w, r, "/live", http.StatusSeeOther)
 			return
@@ -100,7 +103,7 @@ func (d *dashboard) handler(frontend fs.FS) (http.Handler, error) {
 	}
 	mux.HandleFunc("GET /{$}", page)
 	mux.HandleFunc("GET /live", page)
-	for path, data := range map[string][]byte{"admin.js": adminJS, "admin.css": adminCSS, "live.js": liveJS} {
+	for path, data := range map[string][]byte{"admin.js": adminJS, "admin.css": adminCSS, "live.js": liveJS, "feed.js": feedJS} {
 		mux.HandleFunc("GET /"+path, func(w http.ResponseWriter, r *http.Request) {
 			if path == "admin.css" {
 				w.Header().Set("Content-Type", "text/css")
@@ -138,7 +141,7 @@ func (d *dashboard) handler(frontend fs.FS) (http.Handler, error) {
 			continue
 		}
 		switch file {
-		case "admin.js", "sync.js", "live.js", "admin.css":
+		case "admin.js", "sync.js", "feed.js", "live.js", "admin.css":
 			continue
 		}
 		if _, err := fs.Stat(frontend, file); err != nil {
@@ -169,16 +172,22 @@ func (d *dashboard) settings(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "expected JSON", 415)
 			return
 		}
-		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8192))
+		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, settingsLimit))
 		if err != nil {
 			http.Error(w, "invalid or oversized request", 413)
 			return
 		}
 		state, err = d.profile(r).update(data)
+		// Appearance and map filters have no effect on local node polling.
 		if err == nil && d.profile(r).live {
-			d.hub.mu.Lock()
-			d.hub.signalPoll()
-			d.hub.mu.Unlock()
+			var control struct {
+				Poll int `json:"pollMs"`
+			}
+			if json.Unmarshal(data, &control) == nil && control.Poll != 0 {
+				d.hub.mu.Lock()
+				d.hub.signalPoll()
+				d.hub.mu.Unlock()
+			}
 		}
 		if errors.Is(err, errInvalidSettings) {
 			http.Error(w, "invalid settings", 400)

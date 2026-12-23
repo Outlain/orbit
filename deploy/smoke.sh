@@ -30,6 +30,10 @@ test "$(curl -4ksS -o /dev/null -w '%{http_code}' "$url/api/settings")" = 401
 login
 curl -4kfsS -b "$tmp/cookies" "$url/" > "$tmp/home"
 grep -q 'id="orbit-config"' "$tmp/home"
+curl -4kfsS -b "$tmp/cookies" "$url/live" > "$tmp/live"
+grep -q 'src="/feed.js"' "$tmp/live"
+curl -4kfsS -b "$tmp/cookies" "$url/feed.js" > "$tmp/feed"
+grep -q '/api/live?compact=1' "$tmp/feed"
 for file in frontend/*; do
   test "$file" != frontend/index.html || continue
   curl -4kfsS --max-time 5 "$url/${file##*/}" | cmp - "$file"
@@ -40,9 +44,12 @@ if [ "${ORBIT_BROWSER_TEST:-}" = 1 ]; then
 fi
 curl -4kfsS -b "$tmp/cookies" -X PATCH -H 'Content-Type: application/json' \
   -d '{"dotSpeed":3}' "$url/api/settings" > "$tmp/updated"
+curl -4kfsS -b "$tmp/cookies" -X PATCH -H 'Content-Type: application/json' \
+  -d '{"groupBy":"custom"}' "$url/api/live/settings" > "$tmp/organization"
 docker restart "$container" >/dev/null
 ready
 test "$(curl -4ksS -b "$tmp/cookies" -o /dev/null -w '%{http_code}' "$url/api/settings")" = 401
 login
 curl -4kfsS -b "$tmp/cookies" "$url/api/settings" | cmp - "$tmp/updated"
-echo "Verified dashboard access, bundled assets and persistent settings."
+curl -4kfsS -b "$tmp/cookies" "$url/api/live/settings" | cmp - "$tmp/organization"
+echo "Verified dashboard access, compact feed assets and persistent settings."

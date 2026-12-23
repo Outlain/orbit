@@ -13,6 +13,8 @@ Append a query or a page name to the local dashboard URL to start a scenario.
 | `?poll=compare` | Change the sampling interval without leaving the map |
 | `?simulation=1#xrp` | Watch the latest validated ledger animation |
 
+Open the magnifying glass to try [node organization](../docs/VISUALIZATION.md#browse-and-organize-nodes). For example, group by location in the separate-origin scenario. Give two nodes the same custom label, change one node’s color and hide a group from the overview. **Show all** restores the routes. The simulation always uses three example nodes and has its own preferences.
+
 Use **Simulation** to test a failed address lookup separately from loss of peer activity. Use **Settings** to choose appearance and timing. A preview parameter can override a saved choice when the page loads. Choose Simulation to return to saved simulation defaults.
 
 The scenario logic is bundled with the frontend for offline use. See [polling.js](../frontend/polling.js), [locations.js](../frontend/locations.js) and [blocks.js](../frontend/blocks.js).

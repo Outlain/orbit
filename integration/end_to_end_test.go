@@ -27,7 +27,7 @@ import (
 
 type object = map[string]any
 
-func rpcFixture(t *testing.T, private string) *httptest.Server {
+func rpcFixture(t *testing.T, private string, peers int) *httptest.Server {
 	var ticks atomic.Uint64
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var in object
@@ -35,18 +35,35 @@ func rpcFixture(t *testing.T, private string) *httptest.Server {
 			w.WriteHeader(400)
 			return
 		}
+		// Change every connection in both directions for the optional load trial.
+		peerList := func() []object {
+			list := make([]object, peers)
+			for i := range list {
+				id := private + strconv.Itoa(i)
+				rx, tx := ticks.Add(7), ticks.Add(13)
+				switch in["method"] {
+				case "getpeerinfo":
+					list[i] = object{"id": i + 1, "network": "onion", "addr": id, "bytesrecv": rx, "bytessent": tx, "inbound": true}
+				case "get_connections":
+					list[i] = object{"connection_id": id, "address_type": 3, "recv_count": rx, "send_count": tx, "incoming": true}
+				case "peers":
+					list[i] = object{"public_key": id, "inbound": true, "metrics": object{"total_bytes_recv": rx, "total_bytes_sent": tx}}
+				}
+			}
+			return list
+		}
 		var v any = object{}
 		switch in["method"] {
 		case "getpeerinfo":
-			v = []object{{"id": 1, "network": "onion", "addr": private, "bytesrecv": ticks.Add(7), "bytessent": 13, "inbound": true}}
+			v = peerList()
 		case "getblockchaininfo":
 			v = object{"chain": "main", "blocks": 71, "headers": 71, "initialblockdownload": false}
 		case "get_connections":
-			v = object{"connections": []object{{"connection_id": private, "address_type": 3, "recv_count": ticks.Add(7), "send_count": 13, "incoming": true}}}
+			v = object{"connections": peerList()}
 		case "get_info":
 			v = object{"height": 72, "synchronized": true, "nettype": "mainnet"}
 		case "peers":
-			v = object{"peers": []object{{"public_key": private, "inbound": true, "metrics": object{"total_bytes_recv": ticks.Add(7), "total_bytes_sent": 13}}}}
+			v = object{"peers": peerList()}
 		case "server_info":
 			v = object{"info": object{"server_state": "full", "validated_ledger": object{"seq": 71}}}
 		}
@@ -145,6 +162,11 @@ func TestReleaseBinaries(t *testing.T) {
 		return reply
 	}
 	private := rand.Text()
+	peersPerNode := 1
+	compare := os.Getenv("ORBIT_TEST_BANDWIDTH") == "1"
+	if compare {
+		peersPerNode = 128
+	}
 	feed, err := client.Get(base + "/api/live")
 	if err != nil || feed.StatusCode != 200 {
 		t.Fatal("live subscription unavailable")
@@ -157,7 +179,7 @@ func TestReleaseBinaries(t *testing.T) {
 		if err := os.Chmod(dir, 0700); err != nil {
 			t.Fatal(err)
 		}
-		fixture := rpcFixture(t, private)
+		fixture := rpcFixture(t, private, peersPerNode)
 		file := filepath.Join(dir, "config.json")
 		data, _ := json.Marshal(object{"dashboard": "https://" + enroll, "node": object{"coin": coin, "url": fixture.URL}})
 		if err := os.WriteFile(file, data, 0600); err != nil {
@@ -214,7 +236,7 @@ func TestReleaseBinaries(t *testing.T) {
 				continue
 			}
 			peers := n.Snapshot.Peers.Items
-			if n.Snapshot.Chain.Height != 71 || len(peers) != 1 || peers[0].RX == "" || peers[0].Direction != "inbound" || peers[0].IP != nil {
+			if n.Snapshot.Chain.Height != 71 || len(peers) != peersPerNode || peers[0].RX == "" || peers[0].Direction != "inbound" || peers[0].IP != nil {
 				t.Fatal("unexpected node reading", n.Coin)
 			}
 			if ids[n.Coin] == "" {
@@ -236,6 +258,9 @@ func TestReleaseBinaries(t *testing.T) {
 	}
 	if len(moved) != 3 || !override {
 		t.Fatalf("missing counter updates or polling acknowledgment (%d connected, %d changed)", len(ids), len(moved))
+	}
+	if compare {
+		measureFeeds(t, &client, base, private, feed)
 	}
 	for _, id := range ids {
 		api("/api/node", object{"id": id, "action": "revoke"})

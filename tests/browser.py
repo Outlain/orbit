@@ -7,6 +7,7 @@ import sys
 from playwright.sync_api import expect, sync_playwright
 from live_browser import check_live, check_live_preferences
 from manager_browser import check_manager
+from node_browser import check_live_nodes, check_offline_nodes
 
 
 def open_settings(page):
@@ -99,12 +100,14 @@ def run(browser, url, key):
         check_pages(page)
     check_live(desktop)
     check_live(mobile)
+    check_live_nodes(desktop, mobile)
     check_live_preferences(desktop, mobile)
     for page in (desktop, mobile):
         open_settings(page)
         check_shared_settings(page)
         page.locator("#close").click()
     check_manager(mobile, key)
+    check_offline_nodes(browser)
     if errors:
         raise AssertionError(f"Orbit browser errors: {len(errors)} ({errors[0]})")
 

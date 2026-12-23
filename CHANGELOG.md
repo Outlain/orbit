@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0-beta.2 — Organize and filter nodes
+
+- Group the node directory and overview by coin, primary map location or a custom label. Search by name, ticker, location or group. Large rosters use a compact tab bar.
+- Choose colors for individual instances of the same coin. Show or hide individual nodes and groups on the overview without interrupting monitoring.
+- Synchronize these settings between browsers within each mode and preserve them in encrypted backups. The offline simulator saves them locally.
+- Send updated counters and changed rows after an initial live roster. Keep the original full feed available for compatible clients. Restart animation baselines after missed updates.
+- Added [tests and measurements](docs/TESTING.md) and [upgrade instructions](docs/INSTALLATION.md#upgrade-from-beta1). Existing beta.1 collectors continue working. Back up the data volume before changing the dashboard image.
+
 ## v1.0.0-beta.1 — Live node monitoring
 
 - Added local Go collectors for Bitcoin Core, Monero and XRP Ledger, with optional Monero mining statistics. Paired collectors send readings over mutually authenticated WebSockets.
