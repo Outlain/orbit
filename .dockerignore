@@ -1,0 +1,12 @@
+# Only the public simulator and its server configuration enter the build.
+**
+!frontend/
+!frontend/*.js
+!frontend/*.css
+!frontend/index.html
+!frontend/font.woff2
+!frontend/font-license.txt
+!deploy/
+!deploy/nginx.conf
+!LICENSE
+!NOTICE.md

@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit • Node monitor</title>
+<style>
+@font-face{font-family:Inter;src:url(font.woff2)}*{box-sizing:border-box}body{background:#08090e;color:#f6f6fc;margin:0;font:16px Inter,system-ui;--accent:#b498ff;--muted:#a4a5b8;--line:#ffffff16;color-scheme:dark;font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit;cursor:pointer}button{background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px}button:hover{filter:brightness(1.22);color:white}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}header{border-bottom:1px solid var(--line);background:#0d0e14}header>div,main{width:min(1220px,93%);margin:auto}.flex,header>div,nav,.row,.tools,.brand,.pill,.badge{display:flex;align-items:center;gap:12px}.row,header>div{justify-content:space-between}header>div{min-height:80px}.brand{font-size:23px;letter-spacing:-1px;font-weight:680;gap:9px}.brand svg{color:#b9a1ff;width:34px;height:34px}nav{gap:4px;background:#08090e;border:1px solid var(--line);padding:4px;border-radius:15px}nav button{padding:11px 17px;border-radius:11px;color:#acacbb;font-weight:540}nav .active{background:#282834;color:white;box-shadow:inset 0 0 0 1px #ffffff12}.coin{width:1.35em;height:1.35em;border-radius:50%;display:inline-grid;place-items:center;background:var(--coin);color:white;flex:none}.coin svg{width:100%;height:100%;stroke:none}.badge{color:#cebbff;font-size:13px;gap:6px;background:#ad85ff12;padding:7px 11px;border-radius:30px}.icon{height:36px;width:36px;border-radius:10px;background:#ffffff07;color:#cbccda;border:1px solid var(--line)}main{padding:26px 0 44px}.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;border:1px solid var(--line);background:radial-gradient(ellipse at 70% 50%,color-mix(in srgb,var(--globe) 10%,#090a13),#0c0d15 65%);display:grid;grid-template-columns:34% 66%;align-items:center}.info{padding:40px 0 40px clamp(24px,3vw,48px);z-index:1}.eyebrow{letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-size:12px;font-weight:650}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.2vw,46px);letter-spacing:-.05em;margin:10px 0 9px;font-weight:600;line-height:1.1}.ok{color:#67e3bc;font-size:14px;display:inline-flex;gap:8px;align-items:center}.ok:before{content:'';display:inline-block;height:7px;width:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px #67e3bc66}.breakdown{display:flex;align-items:center;gap:26px;margin:35px 0}.ring{width:132px;height:132px;border-radius:50%;position:relative;flex:none}.ring span{position:absolute;inset:9px;border-radius:50%;display:grid;align-content:center;background:#10111c;color:var(--muted);font-size:13px}.ring b{color:white;font-size:35px;font-weight:550;letter-spacing:-1.4px;line-height:1.2}.key{flex:1;max-width:180px}.key button{display:flex;width:100%;padding:6px 0;justify-content:start;color:#d2d1de}.key b{margin-left:auto;font-weight:560;color:white}.dot{height:9px;width:9px;border-radius:50%;display:inline-block;background:var(--c)}.stats{display:flex;gap:36px;padding:21px 0;border-top:1px solid var(--line)}small,.sub{font-size:13px;color:var(--muted)}.stats b{font-size:22px;font-weight:540;letter-spacing:-.7px;display:block;margin-top:6px}.pill{border-radius:12px;border:1px solid #ffffff19;background:#ffffff09;padding:11px 16px;gap:8px}.scene{height:clamp(484px,40vw,555px);position:relative;min-width:0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.tools{position:absolute;right:19px;bottom:18px;gap:5px}.tools button{background:#121321dd}.section{margin:28px 2px 15px}h2{font-size:21px;font-weight:580;letter-spacing:-.65px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,.panel,dialog{background:#111219;border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}.card{display:block;text-align:left;transition:.2s;width:100%;background:linear-gradient(145deg,color-mix(in srgb,var(--coin) 6%,#111219),#111219 65%)}.card:hover{transform:translateY(-3px);border-color:var(--coin)}.card .coin{font-size:29px}.card strong{font-size:18px;letter-spacing:-.45px;font-weight:590}.card .ok{font-size:13px}.card small{display:block;margin-top:3px}.data{margin:23px 0 17px;display:flex;justify-content:space-between;gap:8px}.data b{font-size:18px;display:block;margin-top:5px;font-weight:540;letter-spacing:-.5px}.strip{display:flex;gap:5px;height:32px;align-items:center;overflow:hidden}.block{height:24px;flex:1;background:linear-gradient(145deg,var(--coin),color-mix(in srgb,var(--coin) 44%,#181721));border-radius:5px;box-shadow:inset 0 2px #ffffff26,inset -3px -4px #0003;animation:arrive .5s ease-out}.pending{background:transparent;border:1px dashed var(--coin);animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.25}}@keyframes arrive{from{transform:translateX(15px);opacity:0}}.paused *{animation-play-state:paused!important}.panel{grid-column:1/-1}.wide .block{height:55px;display:grid;place-items:center;font-size:13px;font-weight:600;background-color:#222;color:white;text-shadow:0 1px 3px #000b}.wide{height:70px;gap:9px}.wide .pending{background:transparent}.wide small{font-size:12px;color:#eee}.panel .row+.row,.line{padding:14px 0;border-top:1px solid var(--line)}.panel .row:first-child{margin-bottom:15px}dialog{width:min(510px,94vw);max-height:85dvh;color:white;padding:25px}dialog::backdrop{background:#030510aa;backdrop-filter:blur(8px)}#content{margin-top:20px}select,input[type=color]{padding:8px;background:#20212b;border-radius:8px;border:1px solid var(--line);max-width:52%}input{accent-color:var(--accent)}p{color:#bbbccd;line-height:1.6;margin:12px 0;font-size:14px}.line{font-size:14px}.line b{font-weight:550}.line small{display:block;margin-top:4px}.line>span:last-child{text-align:right}#list{max-height:48vh;overflow:auto}.muted{color:var(--muted)}.paused .ok{color:#cec3ac}
+@media(max-width:1020px){.info{padding-left:24px}.hero{grid-template-columns:38% 62%}.breakdown{gap:15px}.ring{width:114px;height:114px}.stats{gap:22px}.card{padding:14px}.data b{font-size:16px}nav button{padding:10px}.cards{gap:9px}.card .coin{font-size:22px}}
+@media(max-width:800px){header>div{flex-wrap:wrap;gap:12px;padding:14px 0}nav{order:3;width:100%}nav button{flex:1;padding:10px 3px;white-space:nowrap;font-size:13px;gap:5px}.hero,.info{display:flex;flex-direction:column;align-items:stretch}.info{display:contents}.title{order:0;padding:22px 20px 0}.scene{order:1;height:clamp(300px,85vw,470px)}.breakdown{order:2;justify-content:center;margin:14px 20px 18px;gap:28px}.stats{order:3;margin:0 20px;justify-content:space-around}.info>.flex{order:4;margin:0 20px 20px;justify-content:center}.tools{bottom:7px;right:12px}.tools button{width:31px;height:31px}.cards{grid-template-columns:1fr}.card{padding:21px}.card .coin{font-size:28px}.wide .block:nth-child(-n+5){display:none}.wide .block{font-size:12px;min-width:68px}.wide{overflow:auto}.section{margin:21px 0 13px}main{padding-top:14px}.title h1{font-size:30px}.stats b{font-size:20px}.key{max-width:210px}}
+@media(max-width:430px){nav button:first-child svg{display:none}.brand{font-size:21px}.title .eyebrow{display:none}.title h1{margin-top:0}.card strong{font-size:17px}.section small{font-size:12px}.tools{gap:3px}.tools button{width:28px}.stats{gap:12px}.stats b{font-size:18px}}
+</style>
+<link rel="stylesheet" href="node.css">
+<link rel="stylesheet" href="blocks.css">
+<link rel="stylesheet" href="locations.css">
+<header><div><div class="brand"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="12"/><ellipse cx="18" cy="18" rx="18" ry="6" transform="rotate(-38 18 18)"/><circle cx="29" cy="10" r="3" fill="currentColor"/></svg>Orbit</div><nav></nav><div class="flex"><button class="badge" id="demo" title="Test locations and peer activity" aria-controls="location-test">Simulation</button><button class="icon" id="settings" aria-label="Settings"></button></div></div></header>
+<main>
+<div class="node-only node-head row">
+  <div class="flex" id="identity"></div>
+  <div class="flex"><button class="pill" id="miner" aria-label="Mining insights"></button>
+  <button class="pill" id="node-insights" aria-label="Insights"></button></div>
+</div>
+<section id="poll-preview" aria-label="Compare polling intervals" hidden></section>
+<section id="location-test" aria-label="Location simulation" hidden></section>
+<button id="location-note" hidden></button>
+<section class="hero"><div class="info"><div class="title"><div class="eyebrow" id="kicker"></div><h1></h1><div class="ok" id="health"></div></div><div class="breakdown"><h2 class="node-only">Connections</h2><button class="ring" aria-label="View all connections"></button><div class="key"></div></div><div class="stats"></div><div class="flex"><button class="pill" id="insights">Insights</button><button class="pill" id="peers">Peers</button></div></div>
+<div class="scene"><canvas aria-label="Simulated peer traffic. Drag to rotate or select a marker."></canvas>
+<div id="markers">
+  <svg class="sat-defs" aria-hidden="true">
+    <defs>
+      <linearGradient id="bus"><stop stop-color="var(--sat-light)"/><stop offset=".44" stop-color="color-mix(in srgb,var(--globe) 25%,white)"/><stop offset="1" stop-color="var(--globe)"/></linearGradient>
+      <linearGradient id="solar" x2="0" y2="1"><stop stop-color="var(--globe)"/><stop offset="1" stop-color="color-mix(in srgb,var(--globe) 36%,black)"/></linearGradient>
+      <g id="wing" stroke-width="1" stroke="var(--sat-light)">
+        <rect x="8" y="19" width="22" height="17" rx="2" fill="url(#solar)"/>
+        <path d="M13.5 20v15M19 20v15M24.5 20v15M9 27.5h20" stroke-width=".8" stroke="var(--globe)"/>
+      </g>
+      <symbol id="sat-icon" viewBox="0 0 84 54" stroke="none">
+        <rect x="28" y="25" width="28" height="5" fill="var(--globe)"/>
+        <use href="#wing"/><use href="#wing" x="46"/>
+        <rect x="41" y="7" width="2" height="10" fill="var(--sat-light)"/>
+        <circle cx="42" cy="7" r="3.2" fill="var(--globe)"/>
+        <rect x="33.5" y="14.5" width="17" height="26" rx="4" fill="url(#bus)"/>
+        <rect x="36" y="27" width="12" height="7" rx="1.8" fill="var(--globe)"/>
+        <path d="M38 18.5h8" stroke="var(--sat-light)" stroke-width="1.6"/>
+      </symbol>
+      <linearGradient id="hull" x2="0" y2="1">
+        <stop stop-color="var(--sat-light)"/><stop offset=".62" stop-color="var(--globe)"/><stop offset="1" stop-color="color-mix(in srgb,var(--globe) 76%,#232334)"/>
+      </linearGradient>
+      <g id="ship" stroke="none">
+        <!-- Cabin, radio mast, wheelhouse and deck rail -->
+        <path d="M25 24V9h1.6v15M25 9l-9-3 9-2" fill="var(--globe)"/>
+        <path d="M41 20V4m-4 6h8" stroke="var(--sat-light)" stroke-width="1.6"/>
+        <circle cx="41" cy="4" r="2" fill="var(--sat-light)"/>
+        <path d="M27 14h28l-4 11H30Z" fill="url(#bus)"/>
+        <path d="M30 16h6v4h-5Zm8 0h6v4h-6Zm8 0h6l-1.5 4H46Z" fill="#17192e"/>
+        <path d="M15 31V21h43l9 10" fill="url(#bus)"/>
+        <path d="M19 24h5v3h-5zm8 0h5v3h-5zm8 0h5v3h-5zm8 0h5v3h-5zm8 0h5v3h-5z" fill="#191930"/>
+        <path d="M65 28v-6h22v4m-11-4v4" fill="none" stroke="var(--sat-light)" stroke-width="1.5"/>
+        <path d="M5 29h53l10-4h29L82 46l-5 3H15Z" fill="url(#hull)"/>
+        <path d="M5 29h53l10-4h29" stroke="var(--sat-light)" stroke-width="2"/>
+        <path d="M11 42l3 7h63l9-7Z" fill="#0e1230" opacity=".18"/>
+        <circle cx="80" cy="32" r="2.4" fill="#201c39"/>
+        <g stroke="var(--sat-light)" stroke-width="1.8" fill="none">
+          <path d="M5 51q6-4 12 0t12 0 12 0 12 0 12 0 12 0 12 0" opacity=".8"/>
+          <path d="M20 57h18m12 0h25" opacity=".38"/>
+        </g>
+      </g>
+      <!-- Ocean contours and a dot grid tie the two fictitious islands to the land texture. -->
+      <pattern id="terrain" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.46" fill="color-mix(in srgb,var(--globe) 77%,white)"/>
+      </pattern>
+      <path id="tor-coast" d="M8 23l3-10 8-3 18 1 6 4 12 2 9 3 8-3 15 1 6 6-4 9-7 4-3 11-8 4-8-3-12 3-10-3-5-5-6 7-10-2-3-8 1-9-7-3Z"/>
+      <path id="tor-land" fill-rule="evenodd" d="M14 16h29l-1 8h-9v19l-2 3h-7V24H14ZM52 21Q65 21 65 34T52 47 39 34 52 21M52 28Q47 28 47 34T52 40 57 34 52 28M69 22h7v4q3-5 11-4l-1 8q-9-1-9 7v9h-8Z"/>
+      <path id="i2p-coast" d="M8 17l7-7 13 1 4 3 12-5 12 2 6 3 7-4 14 1 9 9 1 11-7 8-8 2-5 10-12-1-4-2-8 3-17-1-5 2-15-2-5-7 5-10-2-7Z"/>
+      <path id="i2p-land" fill-rule="evenodd" d="M14 16h16v7h-4v16h4v7H14v-7h4V23h-4ZM34 24q2-9 13-9 11 0 11 10 0 6-7 10l-6 4h13v7H34v-6q0-3 8-9l6-4q4-5-2-5-4 0-5 5ZM63 16h13q11 0 11 10 0 11-12 11h-4v9h-8ZM71 23v7h4q4 0 4-4 0-3-4-3Z"/>
+      <g id="skerries" fill="var(--globe)" opacity=".7">
+        <circle cx="6" cy="33" r="1.6"/><circle cx="11" cy="38" r="1"/>
+        <circle cx="36" cy="54" r="1.3"/><circle cx="41" cy="56" r=".9"/>
+        <circle cx="61" cy="9" r="1.1"/><circle cx="89" cy="42" r="1.7"/>
+        <circle cx="93" cy="39" r="1"/><circle cx="79" cy="7" r="1.4"/>
+      </g>
+    </defs>
+  </svg>
+  <button class="private-marker" hidden>
+    <svg class="satellite" aria-hidden="true"><use href="#sat-icon"/></svg><span>Tor <b></b></span>
+    <svg class="boat" aria-hidden="true" viewBox="0 0 100 60" stroke="none">
+      <use href="#ship"/>
+      <text x="49" y="45" text-anchor="middle">Tor</text>
+    </svg>
+    <svg class="island" aria-hidden="true" viewBox="0 0 100 62" stroke="none">
+      <use class="shelf" href="#tor-coast"/><use class="shore" href="#tor-coast"/>
+      <use href="#tor-land" fill="currentColor" opacity=".29"/><use href="#tor-land" fill="url(#terrain)"/>
+      <use href="#skerries"/>
+    </svg>
+  </button>
+  <button class="private-marker" hidden>
+    <svg class="satellite" aria-hidden="true"><use href="#sat-icon"/></svg><span>I2P <b></b></span>
+    <svg class="boat" aria-hidden="true" viewBox="0 0 100 60" stroke="none">
+      <use href="#ship" transform="translate(100 0) scale(-1 1)"/>
+      <text x="51" y="45" text-anchor="middle">I2P</text>
+    </svg>
+    <svg class="island" aria-hidden="true" viewBox="0 0 100 62" stroke="none">
+      <use class="shelf" href="#i2p-coast"/><use class="shore" href="#i2p-coast"/>
+      <use href="#i2p-land" fill="currentColor" opacity=".29"/><use href="#i2p-land" fill="url(#terrain)"/>
+      <use href="#skerries"/>
+    </svg>
+  </button>
+</div>
+
+<div class="projection-switch" role="group" aria-label="Network view"></div>
+<div class="node-only runtime"><i></i>Running for <span id="uptime"></span></div>
+<button class="node-only icon" id="globe-options" aria-label="Globe controls" title="Globe controls" aria-expanded="false" aria-controls="globe-tools"><svg viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+<div class="node-only chain"><div id="storage"></div><div class="sync">Synchronized <span>100%</span></div></div>
+<div class="tools" id="globe-tools"></div></div></section>
+<div class="section row"><h2></h2><small id="note">3 nodes</small>
+<button class="node-only" id="replay"><svg viewBox="0 0 24 24"><path d="M4 4v7h7M4 11a8.2 8.2 0 1 1 1 5"/></svg>Replay validation</button></div><section class="cards"></section></main>
+<dialog><div class="row"><h2></h2><button class="icon" id="close" aria-label="Close">✕</button></div><div id="content"></div></dialog>
+<script src="earth.js"></script><script src="blocks.js"></script><script src="countries.js"></script><script src="origins.js"></script><script src="locations.js"></script><script src="polling.js"></script><script src="app.js"></script><script src="flat-map.js"></script><script src="globe.js"></script></html>

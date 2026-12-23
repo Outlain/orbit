@@ -1,0 +1,1775 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Orbit node snapshot 1.0 (proposal)",
+  "description": "A complete report from a single node. The synthetic examples omit addresses. See docs/PROTOCOL.md for continuity, validation and redaction rules.",
+  "examples": [
+    {
+      "schema_version": "1.0",
+      "node_id": "example-btc",
+      "coin": "BTC",
+      "network": "mainnet",
+      "session_id": "sample-btc",
+      "sampled_at": "2026-12-22T20:00:00Z",
+      "app": {
+        "name": "Bitcoin Core",
+        "version": null,
+        "rpc_status": "ok",
+        "uptime_s": 9000
+      },
+      "origin": {
+        "ipv4": {
+          "status": "disabled",
+          "ip": null,
+          "checked_at": null
+        },
+        "ipv6": {
+          "status": "disabled",
+          "ip": null,
+          "checked_at": null
+        }
+      },
+      "peers": {
+        "total": 2,
+        "detail": "complete",
+        "items": [
+          {
+            "id": "p0",
+            "network": "i2p",
+            "direction": "outbound",
+            "ip": null,
+            "rx_bytes": "10240",
+            "tx_bytes": "8670",
+            "age_s": 180,
+            "latency_ms": null
+          },
+          {
+            "id": "p1",
+            "network": "i2p",
+            "direction": "inbound",
+            "ip": null,
+            "rx_bytes": "10440",
+            "tx_bytes": "8800",
+            "age_s": 181,
+            "latency_ms": null
+          }
+        ]
+      },
+      "traffic": {
+        "rx_bytes": "670800",
+        "tx_bytes": "630240"
+      },
+      "chain": {
+        "state": "synced",
+        "height": 978412,
+        "tip_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tip_time": "2026-12-22T19:56:00Z",
+        "progress": 0.999998,
+        "storage_bytes": "1040000000000",
+        "storage_scope": "blocks_undo"
+      },
+      "recent": [
+        {
+          "height": 978412,
+          "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "parent_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "time": "2026-12-22T19:56:00Z",
+          "tx_count": 2830,
+          "size_bytes": 1688432,
+          "weight_units": 3971247,
+          "weight_bytes": null
+        }
+      ],
+      "metrics": {
+        "headers": 978412,
+        "initial_download": false,
+        "pruned": false,
+        "prune_height": null,
+        "mempool_txs": 18724,
+        "mempool_vbytes": 4521030,
+        "mempool_memory_bytes": 8601200,
+        "fee_target_blocks": 6,
+        "fee_sat_vb": 6
+      },
+      "mining": null,
+      "issues": []
+    },
+    {
+      "schema_version": "1.0",
+      "node_id": "example-xmr",
+      "coin": "XMR",
+      "network": "mainnet",
+      "session_id": "sample-xmr",
+      "sampled_at": "2026-12-22T20:00:00Z",
+      "app": {
+        "name": "monerod",
+        "version": null,
+        "rpc_status": "ok",
+        "uptime_s": 9000
+      },
+      "origin": {
+        "ipv4": {
+          "status": "disabled",
+          "ip": null,
+          "checked_at": null
+        },
+        "ipv6": {
+          "status": "disabled",
+          "ip": null,
+          "checked_at": null
+        }
+      },
+      "peers": {
+        "total": 4,
+        "detail": "complete",
+        "items": [
+          {
+            "id": "p0",
+            "network": "ipv4",
+            "direction": "outbound",
+            "ip": null,
+            "rx_bytes": "10240",
+            "tx_bytes": "8670",
+            "age_s": 180,
+            "latency_ms": 42
+          },
+          {
+            "id": "p1",
+            "network": "ipv6",
+            "direction": "inbound",
+            "ip": null,
+            "rx_bytes": "10440",
+            "tx_bytes": "8800",
+            "age_s": 181,
+            "latency_ms": 42
+          },
+          {
+            "id": "p2",
+            "network": "tor",
+            "direction": "outbound",
+            "ip": null,
+            "rx_bytes": "10640",
+            "tx_bytes": "8930",
+            "age_s": 182,
+            "latency_ms": null
+          },
+          {
+            "id": "p3",
+            "network": "i2p",
+            "direction": "inbound",
+            "ip": null,
+            "rx_bytes": "10840",
+            "tx_bytes": "9060",
+            "age_s": 183,
+            "latency_ms": null
+          }
+        ]
+      },
+      "traffic": {
+        "rx_bytes": "670800",
+        "tx_bytes": "630240"
+      },
+      "chain": {
+        "state": "synced",
+        "height": 3821750,
+        "tip_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+        "tip_time": "2026-12-22T19:59:00Z",
+        "progress": 1,
+        "storage_bytes": "238000000000",
+        "storage_scope": "database"
+      },
+      "recent": [
+        {
+          "height": 3821750,
+          "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "parent_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "time": "2026-12-22T19:59:00Z",
+          "tx_count": 42,
+          "size_bytes": null,
+          "weight_units": null,
+          "weight_bytes": 71320
+        }
+      ],
+      "metrics": {
+        "chain_length": 3821751,
+        "target_length": null,
+        "busy_syncing": false,
+        "pool_txs": 137,
+        "untrusted": false
+      },
+      "mining": {
+        "xmrig": {
+          "state": "active",
+          "mode": "solo",
+          "version": null,
+          "uptime_s": 8100,
+          "hashrate_10s": 825,
+          "hashrate_60s": 810,
+          "hashrate_15m": 801,
+          "accepted": null,
+          "rejected": null
+        },
+        "p2pool": null,
+        "builtin": null
+      },
+      "issues": []
+    },
+    {
+      "schema_version": "1.0",
+      "node_id": "example-xrp",
+      "coin": "XRP",
+      "network": "mainnet",
+      "session_id": "sample-xrp",
+      "sampled_at": "2026-12-22T20:00:00Z",
+      "app": {
+        "name": "xrpld",
+        "version": null,
+        "rpc_status": "partial",
+        "uptime_s": 9000
+      },
+      "origin": {
+        "ipv4": {
+          "status": "disabled",
+          "ip": null,
+          "checked_at": null
+        },
+        "ipv6": {
+          "status": "disabled",
+          "ip": null,
+          "checked_at": null
+        }
+      },
+      "peers": {
+        "total": 2,
+        "detail": "unavailable",
+        "items": null
+      },
+      "traffic": {
+        "rx_bytes": null,
+        "tx_bytes": null
+      },
+      "chain": {
+        "state": "synced",
+        "height": 109145453,
+        "tip_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+        "tip_time": "2026-12-22T19:59:58Z",
+        "progress": null,
+        "storage_bytes": "74000000000",
+        "storage_scope": "data_dir"
+      },
+      "recent": [
+        {
+          "height": 109145453,
+          "hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "parent_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "time": "2026-12-22T19:59:58Z",
+          "tx_count": 57,
+          "size_bytes": null,
+          "weight_units": null,
+          "weight_bytes": null
+        }
+      ],
+      "metrics": {
+        "server_state": "full",
+        "complete_ledgers": "109125453-109145453",
+        "validated_age_s": 2,
+        "trusted_validators": null,
+        "quorum": 28,
+        "proposers": 31,
+        "convergence_s": 1.9,
+        "base_fee_xrp": "0.00001"
+      },
+      "mining": null,
+      "issues": [
+        "peers_denied"
+      ]
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "node_id",
+    "coin",
+    "network",
+    "session_id",
+    "sampled_at",
+    "app",
+    "origin",
+    "peers",
+    "traffic",
+    "chain",
+    "recent",
+    "metrics",
+    "mining",
+    "issues"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "node_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "coin": {
+      "enum": [
+        "BTC",
+        "XMR",
+        "XRP"
+      ]
+    },
+    "network": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "sampled_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "rpc_status",
+        "uptime_s"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rpc_status": {
+          "enum": [
+            "ok",
+            "partial",
+            "unreachable"
+          ]
+        },
+        "uptime_s": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ipv4",
+        "ipv6"
+      ],
+      "properties": {
+        "ipv4": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "ip",
+            "checked_at"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "detected",
+                "failed",
+                "disabled"
+              ]
+            },
+            "ip": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checked_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "detected"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "ip": {
+                    "type": "string",
+                    "format": "ipv4"
+                  },
+                  "checked_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "failed"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "ip": {
+                    "type": "null"
+                  },
+                  "checked_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "disabled"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "ip": {
+                    "type": "null"
+                  },
+                  "checked_at": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "ipv6": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "ip",
+            "checked_at"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "detected",
+                "failed",
+                "disabled"
+              ]
+            },
+            "ip": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "ipv6"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checked_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "detected"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "ip": {
+                    "type": "string",
+                    "format": "ipv6"
+                  },
+                  "checked_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "failed"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "ip": {
+                    "type": "null"
+                  },
+                  "checked_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "disabled"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "ip": {
+                    "type": "null"
+                  },
+                  "checked_at": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "peers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "detail",
+        "items"
+      ],
+      "properties": {
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detail": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "items": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "network",
+                  "direction",
+                  "ip",
+                  "rx_bytes",
+                  "tx_bytes",
+                  "age_s",
+                  "latency_ms"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "network": {
+                    "enum": [
+                      "ipv4",
+                      "ipv6",
+                      "tor",
+                      "i2p",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "direction": {
+                    "enum": [
+                      "inbound",
+                      "outbound",
+                      "unknown"
+                    ]
+                  },
+                  "ip": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "ipv4"
+                          },
+                          {
+                            "type": "string",
+                            "format": "ipv6"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "rx_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tx_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "age_s": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "latency_ms": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "network": {
+                          "const": "ipv4"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ip": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "ipv4"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "network": {
+                          "const": "ipv6"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ip": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "ipv6"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "network": {
+                          "const": "tor"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ip": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "network": {
+                          "const": "i2p"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ip": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "network": {
+                          "const": "other"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ip": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "network": {
+                          "const": "unknown"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ip": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "detail": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "detail": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "type": "array"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "detail": {
+                "const": "partial"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "traffic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rx_bytes",
+        "tx_bytes"
+      ],
+      "properties": {
+        "rx_bytes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tx_bytes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "height",
+        "tip_hash",
+        "tip_time",
+        "progress",
+        "storage_bytes",
+        "storage_scope"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "synced",
+            "syncing",
+            "waiting",
+            "unknown"
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tip_hash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tip_time": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "progress": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storage_bytes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storage_scope": {
+          "enum": [
+            "blocks_undo",
+            "database",
+            "data_dir",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "recent": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "height",
+              "hash",
+              "parent_hash",
+              "time",
+              "tx_count",
+              "size_bytes",
+              "weight_units",
+              "weight_bytes"
+            ],
+            "properties": {
+              "height": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "parent_hash": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "time": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tx_count": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "size_bytes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "weight_units": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "weight_bytes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "maxItems": 12
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metrics": {},
+    "mining": {},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "coin": {
+            "const": "BTC"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "headers",
+              "initial_download",
+              "pruned",
+              "prune_height",
+              "mempool_txs",
+              "mempool_vbytes",
+              "mempool_memory_bytes",
+              "fee_target_blocks",
+              "fee_sat_vb"
+            ],
+            "properties": {
+              "headers": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "initial_download": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pruned": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "prune_height": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mempool_txs": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mempool_vbytes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mempool_memory_bytes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fee_target_blocks": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fee_sat_vb": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "mining": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "coin": {
+            "const": "XMR"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "chain_length",
+              "target_length",
+              "busy_syncing",
+              "pool_txs",
+              "untrusted"
+            ],
+            "properties": {
+              "chain_length": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "target_length": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "busy_syncing": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pool_txs": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "untrusted": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "mining": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "xmrig",
+                  "p2pool",
+                  "builtin"
+                ],
+                "properties": {
+                  "xmrig": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "state",
+                          "mode",
+                          "version",
+                          "uptime_s",
+                          "hashrate_10s",
+                          "hashrate_60s",
+                          "hashrate_15m",
+                          "accepted",
+                          "rejected"
+                        ],
+                        "properties": {
+                          "state": {
+                            "enum": [
+                              "active",
+                              "paused",
+                              "inactive",
+                              "unknown"
+                            ]
+                          },
+                          "mode": {
+                            "enum": [
+                              "solo",
+                              "p2pool",
+                              "pool",
+                              "unknown"
+                            ]
+                          },
+                          "version": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "uptime_s": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hashrate_10s": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hashrate_60s": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hashrate_15m": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "accepted": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rejected": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "p2pool": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "sampled_at",
+                          "state",
+                          "miners",
+                          "hashrate_15m",
+                          "hashrate_1h",
+                          "hashrate_24h",
+                          "shares_found",
+                          "shares_failed"
+                        ],
+                        "properties": {
+                          "sampled_at": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "Z$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "state": {
+                            "enum": [
+                              "active",
+                              "inactive",
+                              "stale",
+                              "unknown"
+                            ]
+                          },
+                          "miners": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hashrate_15m": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hashrate_1h": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hashrate_24h": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shares_found": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shares_failed": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "builtin": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "active",
+                          "hashrate_hs",
+                          "threads"
+                        ],
+                        "properties": {
+                          "active": {
+                            "anyOf": [
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hashrate_hs": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "threads": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "coin": {
+            "const": "XRP"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "server_state",
+              "complete_ledgers",
+              "validated_age_s",
+              "trusted_validators",
+              "quorum",
+              "proposers",
+              "convergence_s",
+              "base_fee_xrp"
+            ],
+            "properties": {
+              "server_state": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "complete_ledgers": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "validated_age_s": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "trusted_validators": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "quorum": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "proposers": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "convergence_s": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "base_fee_xrp": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+([.][0-9]+)?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "mining": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

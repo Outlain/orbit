@@ -1,0 +1,15 @@
+services:
+  orbit:
+    image: orbit:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "${ORBIT_BIND:?Set ORBIT_BIND to your local loopback address}:${ORBIT_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

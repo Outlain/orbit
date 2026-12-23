@@ -1,0 +1,18 @@
+# Built-in simulation
+
+Start the [standalone dashboard](../docs/INSTALLATION.md). The simulator uses the same rendering code for all views. The browser generates sample traffic and block events locally. Each reload starts a fresh session.
+
+Append a query or a page name to the local dashboard URL to start a scenario.
+
+| Suffix | What to try |
+| --- | --- |
+| `?view=map&markers=boats&vpn=demo` | Flat map with separate origins and Tor and I2P boats |
+| `?view=globe&markers=islands#monero` | Rotating globe on the Monero page |
+| `?markers=satellites#bitcoin` | Bitcoin with private network markers to the side |
+| `?vpn=dual` | Different IPv4 and IPv6 origins |
+| `?poll=compare` | Change the sampling interval without leaving the map |
+| `#xrp` | Watch the latest validated ledger animation |
+
+Use **Simulation** to test a failed address lookup separately from loss of peer activity. Use **Settings** to choose appearance and timing. A preview parameter can override a saved choice when the page loads. Remove the query string to return to the saved defaults.
+
+The scenario logic is bundled with the frontend for offline use. See [polling.js](../frontend/polling.js), [locations.js](../frontend/locations.js) and [blocks.js](../frontend/blocks.js).
