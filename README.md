@@ -1,56 +1,58 @@
 # Orbit
 
-**Explore a simulated Bitcoin, Monero and XRP Ledger network on a globe or flat map.** Follow traffic between peers, inspect a single node and replay block or ledger validation.
+**One self-hosted dashboard for simulated Bitcoin, Monero and XRP Ledger nodes.** Switch between an interactive globe and a flat map. Inspect individual nodes, watch traffic and replay block or ledger validation.
 
-**v0.1.0 is a visualization prototype.** All activity, locations, network health and mining values are simulated in your browser. This release has no connection to real nodes or wallets. No registration, API keys, package installation or blockchain download is required.
+**v0.2.0 adds a Go HTTPS server, sign-in and synchronized settings.** Sign in to the same Orbit server on your phone and desktop. Change a color, speed or map setting on one device and the other updates without reloading. The dashboard stores one shared profile in SQLite on your own machine.
 
-## Try it locally
+All node data is **simulated**. Live collectors, pairing, 30 days of historical statistics and built-in encrypted backups are [future releases](docs/ROADMAP.md). No wallet, node login or blockchain download is required.
 
-Download the [source ZIP](https://github.com/Outlain/orbit/archive/refs/heads/main.zip), extract it and open `frontend/index.html` in a recent browser. The simulation includes its own map data and font. To use a consistent local address for saved settings, serve the files from the repository root with Python 3.
+## Run the dashboard
+
+The [installation guide](docs/INSTALLATION.md) covers a private network, custom certificates, persistent storage, upgrades and troubleshooting. Use the [public container image](https://github.com/Outlain/orbit/pkgs/container/orbit) on Linux AMD64 or ARM64. No local build or GitHub login is needed.
+
+For a quick test on a Linux computer with Docker Compose, use a fresh directory. This example binds only to the same computer. Use [the network setup](docs/INSTALLATION.md#2-choose-who-can-connect) for access from another device.
+
+```sh
+mkdir orbit
+cd orbit
+curl -fsSLo compose.yaml https://raw.githubusercontent.com/Outlain/orbit/v0.2.0/deploy/compose.yaml
+printf 'ORBIT_BIND=%s\n' "$(getent ahostsv4 localhost | awk 'NR==1 {print $1}')" > .env
+docker compose pull
+docker compose up -d
+docker compose logs orbit
+docker compose exec orbit /orbit key
+```
+
+Open [Orbit over HTTPS](https://localhost:8443/). Compare the certificate's SHA-256 fingerprint with the one in the server logs before entering the dashboard key. Keep the key private. After signing in, open **Settings** and check for **Synced**.
+
+## Explore offline
+
+Download the [source archive](https://github.com/Outlain/orbit/archive/refs/tags/v0.2.0.zip), extract it and open `frontend/index.html`. This standalone option saves preferences in the current browser where available. To serve it with a stable local address, run this from the repository root.
 
 ```sh
 python3 -m http.server 8080 --bind localhost --directory frontend
 ```
 
-Open [Orbit](http://localhost:8080/) or [try a flat map with three origins and two boats](http://localhost:8080/?view=map&markers=boats&vpn=demo). Stop the server with Ctrl+C.
-
-### Docker from GitHub Container Registry
-
-The [public image](https://github.com/Outlain/orbit/pkgs/container/orbit) supports Linux AMD64 and ARM64. On Linux, pull the version you want and start it on the local machine. This path requires no checkout, GitHub sign-in or local build.
-
-```sh
-docker pull ghcr.io/outlain/orbit:v0.1.0
-export ORBIT_BIND="$(getent ahostsv4 localhost | awk 'NR==1 {print $1}')"
-docker run --rm --name orbit --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 \
-  --cap-drop ALL --security-opt no-new-privileges:true \
-  -p "${ORBIT_BIND:?Missing loopback address}:8080:8080" ghcr.io/outlain/orbit:v0.1.0
-```
-
-Open [the dashboard](http://localhost:8080/). Press Ctrl+C to stop the container. For a persistent service, local modifications or a source build, see the [Docker Compose and installation guide](docs/INSTALLATION.md).
+Try [a flat map with three origins and two boats](http://localhost:8080/?view=map&markers=boats&vpn=demo). Stop the server with Ctrl+C. Both options use the same bundled renderer, font, maps and simulation.
 
 ## What to explore
 
-- **All nodes** combines three simulated nodes. Select a coin to inspect its peers, storage, recent history and insights.
-- **Network view** switches between the rotating globe and a flat map. Use the controls on the visualization or open Settings.
-- **Tor and I2P** can appear as satellites, islands or boats. Select either marker to inspect connections. These positions are symbolic.
-- **Simulation** lets you test separate node origins, conflicting IPv4 and IPv6 locations, failed lookups and missing peer reports.
+- **All nodes** combines three simulated nodes. Select a coin to inspect its peers, storage, recent blocks or ledgers and insights.
+- **Network view** switches between the rotating globe and a flat map.
+- **Tor and I2P** appear as satellites, islands or boats. Their positions are symbolic.
+- **Simulation** lets you test separate origins, conflicting IPv4 and IPv6 locations, failed lookups and missing peer reports.
 - **Traffic polling** groups synthetic byte counts into moving dots. Compare five sampling intervals, change dot speed or choose a fixed size.
-
-Display preferences stay in your current browser when storage is available. See [visualization controls](docs/VISUALIZATION.md) and [simulation scenarios](simulation/README.md).
-
-## Project status
-
-The frontend is usable today. A Go service, local node collectors, mutual TLS, synchronized settings, 30 days of SQLite history and encrypted recovery are planned. The design documents describe targets for development.
 
 | Topic | Guide |
 | --- | --- |
-| Installation and Docker | [Run the simulation](docs/INSTALLATION.md) |
-| Project direction | [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) |
-| Future node support | [Collector mappings](docs/COLLECTOR.md) · [Protocol](docs/PROTOCOL.md) · [Draft snapshot schema](shared/node-snapshot.schema.json) |
+| Set up the dashboard | [Installation](docs/INSTALLATION.md) · [Settings and visualization](docs/VISUALIZATION.md) · [Simulation scenarios](simulation/README.md) |
+| Prepare node machines | [Node setup by coin](docs/NODE-SETUP.md) · [Future collectors](docs/COLLECTOR.md) |
+| Design and development | [Backend](backend/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) |
+| Future data contract | [Protocol](docs/PROTOCOL.md) · [Draft snapshot schema](shared/node-snapshot.schema.json) |
 | Privacy and recovery | [Security](docs/SECURITY.md) · [Storage](docs/DATABASE.md) · [Backups](docs/BACKUP.md) |
 
 ## Contributing
 
-Run `node --test tests/*.test.mjs` with Node.js 22 or later. No npm install is needed. See [contribution guidance](AGENTS.md). Use synthetic data for examples, issues and test cases. Keep personal network details, keys, logs and deployment files out of public submissions.
+Start with the latest code on GitHub. See [contribution guidance](AGENTS.md) for testing and releases. Keep personal network details, keys, logs and deployment files out of public submissions.
 
 Orbit is released under the [MIT License](LICENSE). See [third-party notices](NOTICE.md) for bundled assets.

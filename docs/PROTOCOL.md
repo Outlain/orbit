@@ -1,6 +1,6 @@
 # Proposed collector protocol
 
-**Status** — v0.1.0 is a browser simulation. These rules describe future behavior. Snapshot format `1.0` is a draft data contract, independent of the application release number. No live endpoint is available.
+**Status** — v0.2.0 hosts a simulation with synchronized settings. These rules describe future behavior. Snapshot format `1.0` is a draft data contract, independent of the application release number. No live endpoint is available.
 
 ## Connection and permissions
 

@@ -1,4 +1,4 @@
-# Only the public simulator and its server configuration enter the build.
+# Only the application, test sources, embedded resources and notices.
 **
 !frontend/
 !frontend/*.js
@@ -6,7 +6,11 @@
 !frontend/index.html
 !frontend/font.woff2
 !frontend/font-license.txt
-!deploy/
-!deploy/nginx.conf
+!backend/
+!backend/*.go
+!backend/login.html
+!backend/sync.js
+!go.mod
+!go.sum
 !LICENSE
 !NOTICE.md

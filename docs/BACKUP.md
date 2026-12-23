@@ -1,6 +1,10 @@
 # Encrypted backup and restore
 
-**Planned feature.** Orbit v0.1.0 has no server database, certificate authority or backup interface. The simulation saves preferences in the browser. Downloading source code preserves the application but does not capture those preferences.
+**Built-in encrypted archives are planned.** For v0.2.0, use your existing protected backup system to copy the entire persistent volume while the dashboard is stopped. Run `docker compose stop`, take an encrypted volume or VM backup, then run `docker compose start`. Include the volume holding `/data` if it is outside the VM backup. Protect any custom TLS files separately.
+
+For a restore, stop Orbit and restore that directory on an isolated instance of the same version. Preserve ownership and owner-only permissions on the key and certificate. Start one instance, verify the HTTPS fingerprint, sign in and check saved settings before putting it back in use. Treat copies as sensitive. Rotate exposed access keys and replace exposed certificate keys. Downloading source or pulling an image does not back up the volume.
+
+The standalone simulation uses browser storage and has no built-in export. The sections below describe the future live backup format.
 
 ## What a live backup should contain
 

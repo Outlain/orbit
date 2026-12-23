@@ -1,6 +1,10 @@
 # Storage and retention
 
-**v0.1.0 uses browser storage for preferences only.** Reloading starts a new simulation. No SQLite database, live measurements or historical archive ship with this release.
+**v0.2.0 stores shared settings on the Go dashboard.** The persistent directory contains `orbit.db`, `dashboard.key` and, with generated HTTPS, `https.pem`. Protect the entire directory. The key and certificate bundle contain plaintext secrets. Use one dashboard per local volume.
+
+SQLite holds one row in `simulation_settings` with the current JSON preferences and a revision number. The server validates edits, merges nested settings, skips unchanged values and updates both columns together. It publishes only committed changes. Animated dots, polling and generated blocks produce no ongoing database writes. Sessions live in memory. Restarting requires sign-in again.
+
+The standalone frontend stores preferences only in the current browser where available. Loading either version starts a fresh traffic simulation. No history is collected yet.
 
 ## Planned storage model
 

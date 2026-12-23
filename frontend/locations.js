@@ -82,9 +82,12 @@ function saveLocation(key,value){
   routePrefs.vpn=vpn
   clearPreview('vpn')
   saveDisplayPrefs()
+  refreshOrigins([key])
+}
+function refreshOrigins(keys){
   for(const n of nodes){
     const prefix=vpn.vpnMode==='shared'?'shared':n.ticker
-    if(key==='vpnMode'||key===prefix||key===prefix+'6'){
+    if(keys.some(key=>key==='vpnMode'||key===prefix||key===prefix+'6')){
       n.trial.cities=['','']
       if(n.origin.family>=0)n.origin=null
     }

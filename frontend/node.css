@@ -296,3 +296,8 @@ body:not(.individual).flat .projection-switch{right:190px}
   .marker-styles span{flex-direction:column;gap:4px;padding-block:8px}
 }
 .tools button:disabled{opacity:.38;cursor:default}
+
+.access{font-size:14px;min-height:36px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.access small,.access button{color:var(--accent)}
+.access button{padding:8px 0 8px 8px;white-space:nowrap}
+.access button:disabled{opacity:.55;cursor:wait}

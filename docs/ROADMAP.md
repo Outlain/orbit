@@ -1,6 +1,6 @@
 # Development roadmap
 
-These are proposed milestones. Only v0.1.0 is a usable simulation. Version numbers describe scope and carry no dates or promises of production readiness.
+The first two milestones are available. Later milestones describe proposed scope without dates or promises of production readiness.
 
 | Milestone | Outcome | How to check it |
 | --- | --- | --- |

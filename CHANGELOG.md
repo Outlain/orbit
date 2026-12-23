@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — Shared dashboard settings
+
+- Added a Go HTTPS dashboard, generated or custom certificates, private sign-in key, session expiry, sign-out and key rotation.
+- Added SQLite storage and two-way synchronization of display, animation, sampling, location, traffic and mining settings across signed-in devices.
+- Preserved standalone simulation and temporary URL previews. Added persistence of mining visibility and simulated traffic level.
+- Added [dashboard installation](docs/INSTALLATION.md), [per-VM preparation](docs/NODE-SETUP.md), container restart checks and browser tests for desktop and mobile layouts.
+- Replaced the HTTP-only image with a non-root HTTPS image on port 8443. Use a persistent data volume. Earlier local browser preferences remain separate.
 
 - Added a public image pull check against the tagged frontend and made the prebuilt image the first Docker option.
 

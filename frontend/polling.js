@@ -80,7 +80,8 @@ function initPolls(){
       <option value="0.3">Quiet traffic</option><option value="1" selected>Normal traffic</option><option value="2">Busy traffic</option>
     </select>
     <button id="hide-polls" aria-label="Hide polling comparison">${icon('M6 6l12 12M6 18L18 6')}</button>`
-  $('#preview-rate').onchange=e=>rate=Number(e.target.value)
+  $('#preview-rate').value=rate
+  $('#preview-rate').onchange=e=>{rate=Number(e.target.value);saveDisplayPrefs()}
   $('#hide-polls').onclick=()=>{
     strip.hidden=true
     if(params.has('poll')){

@@ -1,11 +1,13 @@
+name: orbit
 services:
   orbit:
-    image: orbit:local
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile
+    image: ${ORBIT_IMAGE:-ghcr.io/outlain/orbit:v0.2.0}
     ports:
-      - "${ORBIT_BIND:?Set ORBIT_BIND to your local loopback address}:${ORBIT_PORT:-8080}:8080"
+      - "${ORBIT_BIND:?Set ORBIT_BIND to the local address of the dashboard host}:${ORBIT_PORT:-8443}:8443"
+    environment:
+      ORBIT_HOSTS: "${ORBIT_HOSTS:-}"
+    volumes:
+      - data:/data
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m,mode=1777
@@ -13,3 +15,5 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+volumes:
+  data:

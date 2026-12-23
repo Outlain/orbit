@@ -1,6 +1,6 @@
 # Built-in simulation
 
-Start the [standalone dashboard](../docs/INSTALLATION.md). The simulator uses the same rendering code for all views. The browser generates sample traffic and block events locally. Each reload starts a fresh session.
+Use the [Go dashboard or standalone frontend](../docs/INSTALLATION.md). For the hosted version, sign in first and then open a scenario. The simulator uses the same rendering code for all views. The browser generates sample traffic and block events locally. Each reload starts a fresh session.
 
 Append a query or a page name to the local dashboard URL to start a scenario.
 

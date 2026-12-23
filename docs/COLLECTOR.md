@@ -1,10 +1,10 @@
 # Collector design
 
-**Status** — Orbit v0.1.0 simulates node activity in the browser. The following design describes future Go collectors. The release contains no collector installer or live node integration.
+**Status** — Orbit v0.2.0 serves the simulation and synchronizes settings through a Go dashboard. The following design describes future Go collectors. This release has no collector installer, pairing endpoint or live node integration. For local checks, see [Prepare a node](NODE-SETUP.md).
 
 ## What runs beside a node
 
-Run one collector per node instance. The proposed installer looks for supported local node services and asks the operator to choose the application and endpoint if detection is ambiguous. Assign a unique node ID during pairing. Two instances of the same coin must have different IDs.
+The design uses one collector per node instance. The proposed installer looks for supported local node services and asks the operator to choose the application and endpoint if detection is ambiguous. Assign a unique node ID during pairing. Two instances of the same coin must have different IDs.
 
 Each adapter asks its node application for statistics using a fixed set of local API calls. Operating system updates, SSH, unrelated containers and the collector’s own traffic stay out of peer statistics. There is no packet capture or extra agent on a Tor or I2P router. Each collector initiates an encrypted connection to Orbit using [the proposed protocol](PROTOCOL.md).
 
@@ -37,6 +37,8 @@ The [snapshot schema](../shared/node-snapshot.schema.json) gives the fields, uni
 Optional mining sources are independent. Use XMRig’s read-only summary for version, mode when known, uptime, share counts and 10-second, 60-second and 15-minute hash rates. Use P2Pool’s local stratum data for miners, shares, file freshness and rolling rates. The same work can appear in both sources, so never add the rates together. The daemon’s `/mining_status` covers its built-in miner only. Leave unconfigured sources null and mark stale or unreachable sources explicitly. Never infer mining from CPU load.
 
 ### XRP Ledger
+
+The reference server is [`xrpld` as of version 3.2.0](https://xrpl.org/blog/2026/xrpld-3.2.0). Account for the older `rippled` name during discovery. Confirm the software version and capabilities before selecting an adapter.
 
 | Local call | Orbit fields and interpretation |
 | --- | --- |

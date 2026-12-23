@@ -1,6 +1,22 @@
 # Reading the dashboard
 
-Start with **All nodes** to see a combined view. Select a coin to inspect its peers, storage and recent blocks or ledgers. **Insights** contains additional simulated statistics. Every value is illustrative in v0.1.0.
+Start with **All nodes** to see a combined view. Select a coin to inspect its peers, storage and recent blocks or ledgers. **Insights** contains additional simulated statistics. All node readings are illustrative in v0.2.0.
+
+## What syncs
+
+Open **Settings** using the gear in the header. On the Go dashboard each change saves automatically to the server. **Synced** confirms that the last edit was saved and the browser has a connection for updates. All signed-in devices share one profile. If two people change the same setting, the last saved value wins. Separate settings merge.
+
+| Group | Shared choices |
+| --- | --- |
+| View | Globe or flat map, overview land color, one route color or per-node colors, Bitcoin, Monero and XRP colors |
+| Motion | Rotation on or off, speed, swing or continuous, east or west, dot size and speed |
+| Private networks | Satellites, islands or boats, dashed or solid routes |
+| VPN locations | Shared or separate origins, IPv4 and IPv6 cities, priority, split view, Tor and I2P anchor, fallback cities, wait and last-location behavior |
+| Simulation defaults | Traffic polling interval, quiet, normal or busy traffic, Monero mining display |
+
+The selected page, camera position, temporary pause, open menus, replay progress, failed lookup tests and peer outage scenarios stay on the current screen. An explicit rotation choice overrides the browser's reduced-motion default. Dragging the globe can pause it locally. Preview links can override saved choices while open. Use the base URL when comparing devices.
+
+Opening `frontend/index.html` directly uses local storage where available. A standalone demo never sends its settings to the server.
 
 ## Maps
 

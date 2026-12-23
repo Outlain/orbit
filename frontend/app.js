@@ -98,17 +98,20 @@ const vpnDefaults={shared:'Amsterdam',BTC:'Miami',XMR:'Amsterdam',XRP:'São Paul
 const projections=['globe','map'],markerStyles=['satellites','islands','boats']
 const routePrefs={projection:'globe',mode:'node',color:'#b69aff',globe:'#af8eff',spinSpeed:1,spinMode:'swing',spinDirection:'east',dotSize:'volume',dotSpeed:1,pollMs:250,markers:'satellites',privateLines:'dashed'}
 routePrefs.vpn={vpnMode:'shared',split:false,preferred:0,privateVia:'auto',delay:60,remember:true,...vpnDefaults}
+const hosted=JSON.parse($('#orbit-config')?.textContent||'null')
 const colorKey='orbit.route-colors.v1'
 const isHex=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)
 try{
-  const saved=JSON.parse(localStorage.getItem(colorKey))
+  const saved=hosted?hosted.settings:JSON.parse(localStorage.getItem(colorKey))
+  if([.3,1,2].includes(saved?.rate))rate=saved.rate
+  if(typeof saved?.mining==='boolean')mining=saved.mining
   if(saved?.vpn?.vpnMode==='separate')routePrefs.vpn.vpnMode='separate'
   if(saved?.vpn?.split===true)routePrefs.vpn.split=true
   if(saved?.vpn?.preferred===1)routePrefs.vpn.preferred=1
   if(saved?.vpn?.remember===false)routePrefs.vpn.remember=false
   if([0,10,30,60,120].includes(saved?.vpn?.delay))routePrefs.vpn.delay=saved.vpn.delay
   // The old IPv4 default becomes automatic. Keep deliberate overrides.
-  if(saved?.vpn?.privateVia==='6'||(saved?.vpn?.privateVia==='4'&&'preferred' in saved.vpn))routePrefs.vpn.privateVia=saved.vpn.privateVia
+  if(saved?.vpn?.privateVia==='6'||(saved?.vpn?.privateVia==='4'&&(hosted||'preferred' in saved.vpn)))routePrefs.vpn.privateVia=saved.vpn.privateVia
   for(const key of Object.keys(vpnDefaults)){
     const city=saved?.vpn?.[key]
     if(typeof city==='string'&&(Object.hasOwn(vpnCities,city)||(!city&&key.endsWith('Backup'))))routePrefs.vpn[key]=city
@@ -134,6 +137,8 @@ try{
     if(isHex(color))node.color=color
   }
 }catch{} // Keep session-only controls when browser storage is unavailable.
+// URL previews are temporary. Avoid saving them when editing unrelated controls.
+const baseView={projection:routePrefs.projection,markers:routePrefs.markers}
 const params=new URLSearchParams(location.search),preview=params.get('markers')
 if(markerStyles.includes(preview))routePrefs.markers=preview
 if(projections.includes(params.get('view')))routePrefs.projection=params.get('view')
@@ -150,9 +155,17 @@ function clearPreview(key){
   params.delete(key)
   history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash)
 }
-function saveDisplayPrefs(){
+function displayPrefs(){
   const palette=Object.fromEntries(nodes.map(n=>[n.ticker,n.color]))
-  try{localStorage.setItem(colorKey,JSON.stringify({...routePrefs,palette}))}catch{}
+  const settings={...routePrefs,vpn:{...routePrefs.vpn},palette,rate,mining}
+  if(params.has('view'))settings.projection=baseView.projection
+  if(params.has('markers'))settings.markers=baseView.markers
+  return settings
+}
+function saveDisplayPrefs(){
+  const settings=displayPrefs()
+  if(hosted){hosted.save?.(settings);return}
+  try{localStorage.setItem(colorKey,JSON.stringify(settings))}catch{}
 }
 function setRotation(enabled){
   spin=routePrefs.autoRotate=enabled
@@ -336,17 +349,18 @@ function bindLineSettings(){
   refresh()
 }
 $('#settings').onclick=()=>{
-  openPanel('Display settings','<p>Simulation only. Orbit does not read your IP or connect to a VPN.</p>'+
+  openPanel('Display settings',(hosted?'<div class="row access"><span>Shared settings · <small id="sync-status" role="status"></small></span><form action="/logout" method="post"><button type="submit">Sign out</button></form></div>':'')+'<p>Simulation only. Orbit does not read your IP or connect to a VPN.</p>'+
     lineSettings()+
     line('Traffic activity','<select aria-label="Traffic activity" id="speed"><option value="0.3">Quiet</option><option value="1">Normal</option><option value="2">Busy</option></select>')+
     line('Show Monero mining','<input aria-label="Show Monero mining" type="checkbox" id="mine">')+
     nodes.map(n=>line(n.name+' color','<input type="color" class="node-color" aria-label="'+n.name+' color" value="'+n.color+'">')).join('')+
     '<p>Select a Tor or I2P marker to see its peers. These markers are symbolic and do not reveal locations. Diamonds mark country estimates. Unlocated peers appear only in Connections.</p>')
+  if(hosted)$('#sync-status').textContent=hosted.status||'Connecting…'
   bindLineSettings()
   $('#mine').checked=mining
-  $('#mine').onchange=e=>{mining=e.target.checked;render()}
+  $('#mine').onchange=e=>{mining=e.target.checked;saveDisplayPrefs();render()}
   $('#speed').value=rate
-  $('#speed').onchange=e=>{rate=Number(e.target.value);$('#preview-rate').value=rate}
+  $('#speed').onchange=e=>{rate=Number(e.target.value);$('#preview-rate').value=rate;saveDisplayPrefs()}
 }
 function insights(){const historical=peers.filter(p=>active.includes(p.n));openPanel('Insights',line('Received',amount(historical.reduce((s,p)=>s+p.rx,0)))+line('Sent',amount(historical.reduce((s,p)=>s+p.tx,0)))+'<p>Traffic totals since demo start</p>'+active.map(n=>'<h3 style="color:'+n.color+';margin:20px 0 10px">'+n.name+'</h3>'+line('Software',n.software)+line('Uptime',n.up)+[line('Mempool','18,724 transactions')+line('Fee estimate','6 sat/vB'),line('Transaction pool','137 transactions')+(mining?line('XMRig · Solo','1.18 kH/s')+line('P2Pool','Inactive'):''),line('Ledger history','24 hours')+line('Trusted validators','35')+line('Quorum','28')][n.i]).join(''))}
 $('#insights').onclick=insights

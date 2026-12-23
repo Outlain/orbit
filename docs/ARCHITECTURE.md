@@ -1,6 +1,8 @@
 # Orbit architecture
 
-**v0.1.0 is a browser simulation.** The static frontend draws a globe or a flat map, generates sample connections and animates block or ledger updates. It saves display preferences in the current browser when local storage is available. It does not connect to a node, collect packets, detect a public address or synchronize devices.
+**v0.2.0 ships one Go HTTPS dashboard with a built-in simulation.** The server handles sign-in and stores one shared profile in SQLite. A signed-in browser sends only the changed preference fields. After a successful commit, the server sends the new settings to all open sessions through an HTTPS event stream. No periodic settings poll is needed. See [the browser protocol](../backend/README.md).
+
+The same frontend runs standalone from a file or static server, where preferences use local browser storage. Both paths generate synthetic peers, block updates and traffic in the browser. The hosted database contains a dedicated simulation settings table. There is no live data path or fallback to synthetic readings.
 
 ## Planned live system
 

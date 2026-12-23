@@ -1,18 +1,20 @@
 # Security model
 
-## Current release
+**v0.2.0 has one shared dashboard profile.** Use it only on a trusted private network. Every signed-in device can edit all display preferences. Orbit creates a random dashboard key and keeps it in an owner-only file. Read it privately on the host. Anyone with access to the data volume or Docker daemon can read it. Keep the key, cookies, private certificates and backups out of public reports.
 
-**v0.1.0 is a static simulation with no built-in access control.** Keep it local unless you deliberately configure a protected hosting environment. It requires no node credentials, wallets, certificates or pairing codes. Never enter real secrets into demo controls or include them in bug reports. The browser stores display choices locally. Hosting software can still log web requests.
+The HTTPS service uses TLS 1.3. Sessions use a random secure, HTTP-only, same-site cookie and expire after seven days or a restart. Sign out from Settings to revoke one session. Rotate the key and restart to invalidate all sessions. The server temporarily counts failed sign-ins by address in memory for rate limiting. It does not record access logs or send telemetry. Other network software can have its own logs.
+
+The standalone frontend is a static offline demo without authentication. Neither mode needs real node credentials. See [installation](INSTALLATION.md) for initial verification and changing the certificate.
+
+## Browser HTTPS
+
+Orbit generates a self-signed certificate for first use. Operators can replace it with a custom certificate and private key. A local DNS name under [home.arpa](https://www.rfc-editor.org/rfc/rfc8375.html) can resolve through a private resolver. DNS supplies an address. The certificate authenticates the server.
+
+For initial setup, verify the server fingerprint through a trusted channel such as the server console before submitting credentials. For warning-free browsing with a private issuer, install the issuer's public root certificate on each trusted client and use a hostname covered by the server certificate. Keep the issuer's private key off client devices. Browser certificate replacement should leave collector identities intact.
 
 ## Planned live dashboard
 
-The live design separates browser access from collector access. The dashboard authenticates users. The collector holds the node credentials and performs a fixed set of local reads. Access to one interface must never grant access to the other.
-
-### Browser HTTPS
-
-Generate a self-signed certificate for first use and allow an operator to replace it with a custom certificate and private key. A local DNS name under [home.arpa](https://www.rfc-editor.org/rfc/rfc8375.html) can resolve through a private resolver. DNS supplies an address. The certificate authenticates the server.
-
-For initial setup, verify the server fingerprint through a trusted channel such as the server console before submitting credentials. For warning-free browsing with a private issuer, install the issuer's public root certificate on each trusted client and use a hostname covered by the server certificate. Keep the issuer's private key off client devices. Browser certificate replacement should leave collector identities intact.
+The live design separates browser access from collector access. The collector will hold the node credentials and perform a fixed set of local reads. Access to one interface must never grant access to the other.
 
 ### Collector pairing and renewal
 

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in • Orbit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 24%,#201935,#08090e 68%);color:#f6f6fc;font:16px/1.5 system-ui;display:grid;min-height:100dvh;place-items:center}
+main{width:min(420px,92vw);padding:clamp(22px,6vw,36px);background:#101119;border:1px solid #ffffff20;border-radius:22px;box-shadow:0 24px 80px #0005}
+header{display:flex;align-items:center;gap:10px;font-weight:650;font-size:23px;letter-spacing:-.7px}
+svg{width:36px;color:#b9a1ff}
+small{font-size:12px;color:#cebbff;background:#ad85ff12;padding:5px 11px;border-radius:20px;margin-left:auto;letter-spacing:0;font-weight:500}
+h1{font-size:24px;letter-spacing:-.7px;margin:32px 0 4px}
+p{color:#b4b4c9;font-size:14px;margin:0 0 28px}
+label{font-weight:550;font-size:14px}
+input,button{display:block;width:100%;padding:13px;border-radius:11px;font:inherit;border:1px solid #ffffff25;background:#08090e;color:white;margin-top:8px}
+input:focus-visible,button:focus-visible{outline:2px solid #cfbeff;outline-offset:3px}
+button{color:#171025;background:#b9a1ff;font-weight:650;cursor:pointer;margin-top:18px}
+button:hover{background:#ccbcff}
+[role=alert]:not(:empty){font-size:14px;margin-top:12px;color:#ffafbb}
+</style>
+<main>
+<header><svg viewBox="0 0 36 36" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><circle cx="18" cy="18" r="12"/><ellipse cx="18" cy="18" rx="18" ry="6" transform="rotate(-38 18 18)"/><circle cx="29" cy="10" r="3" fill="currentColor"/></svg> Orbit <small>Simulation</small></header>
+<h1>Sign in to your dashboard</h1>
+<p>Use the key from your Orbit server to share display settings across your devices.</p>
+<form action="/login" method="post">
+<label for="key">Dashboard key</label>
+<input id="key" name="key" type="password" autocomplete="current-password" required spellcheck="false">
+<div role="alert"><!--error--></div>
+<button type="submit">Sign in</button>
+</form>
+</main>
+</html>
