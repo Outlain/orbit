@@ -1,20 +1,26 @@
-# Collector design
+# What each Orbit collector reads
 
-**Status** — Orbit v0.2.0 serves the simulation and synchronizes settings through a Go dashboard. The following design describes future Go collectors. This release has no collector installer, pairing endpoint or live node integration. For local checks, see [Prepare a node](NODE-SETUP.md).
+**v1.0.0-beta.1** includes Go adapters for Bitcoin Core, Monero and XRP Ledger. See [the installation guide for each node](NODE-SETUP.md) for pairing and configuration. This page explains the readings and their limits.
 
 ## What runs beside a node
 
-The design uses one collector per node instance. The proposed installer looks for supported local node services and asks the operator to choose the application and endpoint if detection is ambiguous. Assign a unique node ID during pairing. Two instances of the same coin must have different IDs.
+Each node instance needs its own collector. The configuration wizard looks for supported local processes and asks the operator to confirm the application and endpoint. Pairing assigns each instance a unique node ID. Two instances of the same coin must have different IDs.
 
-Each adapter asks its node application for statistics using a fixed set of local API calls. Operating system updates, SSH, unrelated containers and the collector’s own traffic stay out of peer statistics. There is no packet capture or extra agent on a Tor or I2P router. Each collector initiates an encrypted connection to Orbit using [the proposed protocol](PROTOCOL.md).
+Each adapter asks its node application for statistics using a fixed set of local API calls. Operating system updates, SSH, unrelated containers and the collector’s own traffic stay out of peer statistics. There is no packet capture or extra agent on a Tor or I2P router. Each collector initiates an encrypted connection to Orbit using [the collector protocol](PROTOCOL.md).
 
-Keep node credentials local. Restrict administrative endpoints to the node host, limit available methods where supported and never grant wallet access to the dashboard. If a method is denied, keep available totals, mark the missing data and report a short issue code. Never increase permissions automatically.
+Keep node credentials local. Restrict administrative endpoints to the node host, limit available methods where supported and never grant wallet access to the dashboard. When peer access is denied, Orbit keeps available totals, marks missing fields unavailable and reports a short issue code. Keep access restrictions in place.
 
 ## Translating node reports
 
-The [snapshot schema](../shared/node-snapshot.schema.json) gives the fields, units and synthetic examples for all three adapters. The mappings below are implementation targets. Verify each against recorded, sanitized fixtures for the supported daemon versions before claiming live support.
+The [snapshot schema](../shared/node-snapshot.schema.json) gives the fields, units and synthetic examples for all three adapters. A peer address can be used to look up an approximate location on the dashboard. The agent filters local and special-use addresses, ports and anonymous destinations. It assigns random aliases so the dashboard never needs a node's internal connection IDs. A new connection, reset counter, decrease in connection age or collector reconnect starts a new baseline.
+
+The requested sampling interval applies to peer traffic. The agent refreshes health, totals, mining and recent blocks or ledgers roughly every five seconds. It caches entries by hash and checks parent links on backfill. Permission failures on peer methods also slow that check to five seconds. A snapshot contains at most 1,024 peer entries. A shorter list than the available total is marked partial. A full list with zero entries means there are no connected peers.
+
+Local RPC and XMRig URLs must use loopback. Redirects, credentials in URLs and system proxy variables are excluded. The client limits a response to 8 MiB and a single HTTP call to three seconds. Configure node access locally. The dashboard cannot change credentials, endpoints or methods.
 
 ### Bitcoin Core
+
+Use the base address of the local [Bitcoin Core RPC server](https://bitcoincore.org/en/doc/31.0.0/rpc/network/getpeerinfo/). Supply a cookie file, which the agent rereads for rotation, or a username and password file. A dedicated account restricted to the methods below limits access further. The agent discards transaction identifiers and customized user-agent comments.
 
 | Local call | Orbit fields and interpretation |
 | --- | --- |
@@ -27,6 +33,8 @@ The [snapshot schema](../shared/node-snapshot.schema.json) gives the fields, uni
 
 ### Monero
 
+Use the local [monerod RPC](https://docs.getmonero.org/rpc-library/monerod-rpc/) base address. A trailing `/json_rpc` is accepted. If the daemon uses `rpc-login`, enter the same username and point the collector to a protected file containing only the password. Orbit uses HTTP Digest authentication for that endpoint. Leave both settings blank for an existing local endpoint without authentication. Keep the interface limited to loopback. When a restricted endpoint hides details, Orbit reports those fields as unavailable.
+
 | Local call | Orbit fields and interpretation |
 | --- | --- |
 | `get_info` | Network, software, start time, pool size, sync flags and database bytes. Keep the reported chain length. The latest block index is one less than a positive length. Treat a zero target as unknown. Flag responses sourced from a bootstrap node. |
@@ -34,21 +42,38 @@ The [snapshot schema](../shared/node-snapshot.schema.json) gives the fields, uni
 | `/get_net_stats` | Application totals from `total_bytes_in` and `total_bytes_out` when allowed. Restricted access can hide these or peer details. |
 | `get_block_headers_range` | Up to twelve non-orphan headers. Include parent hash, timestamp, `num_txes` excluding the mining reward, and block weight in bytes. Leave serialized size unknown unless independently measured. |
 
-Optional mining sources are independent. Use XMRig’s read-only summary for version, mode when known, uptime, share counts and 10-second, 60-second and 15-minute hash rates. Use P2Pool’s local stratum data for miners, shares, file freshness and rolling rates. The same work can appear in both sources, so never add the rates together. The daemon’s `/mining_status` covers its built-in miner only. Leave unconfigured sources null and mark stale or unreachable sources explicitly. Never infer mining from CPU load.
+#### Optional mining sources
+
+- **[XMRig](https://xmrig.com/docs/miner/api)** — Enter its local HTTP base URL and, if required, its bearer token file. Orbit reads `/2/summary` for current status, version, uptime, share counts and 10-second, 60-second and 15-minute hash rates. Mining mode stays unknown unless explicitly reported. Orbit discards pool endpoints, worker names and wallet identifiers.
+- **[P2Pool](https://github.com/SChernykh/p2pool)** — Point the collector to the `local/stratum` JSON file produced by P2Pool's local API. Orbit uses connection count, share counts and rolling hash rates. It marks the file stale when its modification time is more than two minutes old or over one minute in the future. A missing file is unavailable.
+- **Built-in miner** — `/mining_status` only describes mining performed directly by the daemon. A disabled built-in miner can coexist with an active XMRig process.
+
+These sources are independent. The same work can appear in more than one, so never add the hash rates together. An unconfigured source is represented by a null value.
 
 ### XRP Ledger
 
-The reference server is [`xrpld` as of version 3.2.0](https://xrpl.org/blog/2026/xrpld-3.2.0). Account for the older `rippled` name during discovery. Confirm the software version and capabilities before selecting an adapter.
+The reference server is [`xrpld` as of version 3.2.0](https://xrpl.org/blog/2026/xrpld-3.2.0). The installer also recognizes `rippled`. Use a local HTTP JSON-RPC endpoint. [Peer metrics](https://xrpl.org/docs/references/http-websocket-apis/admin-api-methods/peer-management-methods/peers) and validator details can require administrative access. Keep those permissions local.
 
 | Local call | Orbit fields and interpretation |
 | --- | --- |
 | `server_info` | Version, uptime, network, peer count, server state, stored ledger ranges, quorum and previous consensus round. Use the validated ledger’s sequence, hash, age and fee. Leave progress null. A closed ledger can still be awaiting validation. |
 | `peers` | Requires local administrative access. Read direction when present, latency, uptime, and per-connection `metrics.total_bytes_recv` and `metrics.total_bytes_sent`. With limited permissions show the peer count and mark details unavailable. |
-| Ledger subscription or `ledger` | Use validated ledger events, backfill gaps and verify validation before accepting history. Record sequence, hash, parent when known, close time and transaction count. Convert ledger seconds to Unix time by adding 946684800. |
+| `ledger` | Fetch recent ledgers by hash and verify validation before accepting history. Record sequence, hash, parent when known, close time and transaction count. Convert ledger seconds to Unix time by adding 946684800. |
 | `validators` | When authorized locally, report the count of trusted validator keys. Keep the quorum separate. Do not send individual keys. |
 
-If storage measurement is enabled, measure only the locally configured ledger data directory and use scope `data_dir`. Retained ledger ranges alone do not determine disk use. Leave node-wide byte counters null if unavailable.
+An optional absolute ledger directory enables a background scan of regular file sizes, at most hourly. Orbit skips symlinks. The sum is the apparent file size and can differ from physical disk usage. Leave the path blank to avoid scans on expensive network storage. Node-wide byte counters remain unavailable.
 
 ## Adapter checks
 
-Before enabling live monitoring, compare against direct node readings and measure CPU, latency and bandwidth during sync and steady operation. Test denied methods, idle peers, reconnections, counter resets, stale mining data, duplicate peer addresses, private routes and same-height chain replacements. Confirm unrelated host traffic cannot create an activity dot.
+Run `go test -race ./collector/adapters` from the repository root. The default tests start temporary RPC servers with synthetic responses and check the schema, restricted peer methods, exact counters, mining sources, connection resets, same-height tip replacements, endpoint restrictions and privacy filters.
+
+To test installed daemon binaries independently, set any of the following variables to **absolute paths to verified executables** on a Linux test machine. Replace the example paths with your own.
+
+```sh
+export ORBIT_TEST_BITCOIND=/path/to/bitcoind
+export ORBIT_TEST_MONEROD=/path/to/monerod
+export ORBIT_TEST_XRPLD=/path/to/xrpld
+go test -count=1 -race -v -timeout 120s -run TestOfflineDaemons ./collector/adapters
+```
+
+The test uses disposable data folders with loopback RPC, peer networking disabled and no existing node configuration. Missing variables skip their corresponding tests. These checks cover isolated Bitcoin Core and Monero regression-test nodes and XRP Ledger standalone mode. The Monero checks include a second process with a one-time Digest password in a private temporary file. They do not measure mainnet behavior or establish a safe polling interval for a loaded node. Compare the dashboard against your own node's readings and measure CPU and response times during sync before selecting a shorter interval.

@@ -7,7 +7,7 @@ bind=$(getent ahostsv4 localhost | awk 'NR==1 {print $1}')
 test -n "$bind"
 tmp=$(mktemp -d)
 container=$(docker run -d --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 \
-  --cap-drop ALL --security-opt no-new-privileges:true -p "$bind::8443" "$image")
+  --cap-drop ALL --security-opt no-new-privileges:true -p "$bind::8443" -p "$bind::8444" "$image")
 cleanup() { docker rm -fv "$container" >/dev/null; rm -rf "$tmp"; }
 trap cleanup EXIT
 test "$(docker inspect --format '{{.Config.User}}' "$container")" = '65532:65532'
@@ -15,7 +15,10 @@ ready() {
   port=$(docker port "$container" 8443/tcp | awk -F: 'NR==1 {print $NF}')
   test -n "$port"
   url="https://localhost:$port"
+  listener=$(docker port "$container" 8444/tcp | awk -F: 'NR==1 {print $NF}')
+  test -n "$listener"
   curl -4kfsS --retry 8 --retry-connrefused --retry-delay 1 --max-time 5 "$url/healthz"
+  test "$(curl -4ksS --max-time 5 -o /dev/null -w '%{http_code}' "https://localhost:$listener/stream")" = 403
 }
 login() {
   curl -4ksS -c "$tmp/cookies" --data-urlencode "key@$tmp/key" -o /dev/null -w '%{http_code}' "$url/login" > "$tmp/code"

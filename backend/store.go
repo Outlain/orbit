@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/json"
+	"errors"
+	"os"
 	"path/filepath"
 	"sync"
 
@@ -17,6 +19,7 @@ type snapshot struct {
 	Settings json.RawMessage `json:"settings"`
 }
 type store struct {
+	live    bool
 	mu      sync.Mutex
 	db      *sql.DB
 	state   snapshot
@@ -24,7 +27,22 @@ type store struct {
 }
 
 func openStore(dir string) (*store, error) {
-	db, err := sql.Open("sqlite", filepath.Join(dir, "orbit.db"))
+	// This file now includes the private collector issuer. Restrict it even
+	// when upgrading a v0.2.0 data volume with less restrictive permissions.
+	path := filepath.Join(dir, "orbit.db")
+	if info, e := os.Lstat(path); e == nil && !info.Mode().IsRegular() {
+		return nil, errors.New("orbit.db must be a regular file")
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return nil, err
+	}
+	err = f.Chmod(0600)
+	f.Close()
+	if err != nil {
+		return nil, err
+	}
+	db, err := sql.Open("sqlite", path)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +79,11 @@ func (s *store) update(patch []byte) (snapshot, error) {
 		return s.state, err
 	}
 	revision := s.state.Revision + 1
-	if _, err = s.db.Exec("UPDATE simulation_settings SET revision=?, settings=? WHERE id=1", revision, string(next)); err != nil {
+	query := "UPDATE simulation_settings SET revision=?, settings=? WHERE id=1"
+	if s.live {
+		query = "UPDATE live_settings SET revision=?, settings=? WHERE id=1"
+	}
+	if _, err = s.db.Exec(query, revision, string(next)); err != nil {
 		return s.state, err
 	}
 	s.state = snapshot{revision, next}

@@ -17,15 +17,20 @@ function ageText(s){
 }
 function refreshAges(n){
   document.querySelectorAll('.block-age').forEach(el=>{
-    const label=ageText(n.age+(n.height-Number(el.dataset.height))*n.interval)
+    const label=el.hasAttribute('data-time')
+      ?hosted.live.age(el.dataset.time):ageText(n.age+(n.height-Number(el.dataset.height))*n.interval)
     if(el.textContent!==label)el.textContent=label
   })
 }
 // Each simulated height keeps a stable mosaic, size and transaction count.
-function blockData(n,height){
-  let seed=(height+n.i*12345)>>>0
+function tilePattern(kind,height){
+  let seed=(height+kind*12345)>>>0
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   for(let i=0;i<4;i++)random()
+  return random
+}
+function blockData(n,height){
+  const random=tilePattern(n.i,height)
   const tx=[Math.floor(2200+random()*2700),Math.floor(24+random()*140),Math.floor(48+random()*220)][n.i]
   const size=n.i===0?(1.12+random()*.73).toFixed(2)+' MB':n.i===1?Math.round(3+tx*(1.6+random()*.5))+' KB':tx+' tx'
   return {tx,size,random}
@@ -46,9 +51,12 @@ function tiles(random){
   const picture='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'+paths.map((p,i)=>'<path opacity="'+[.5,.27,.1,.08,.18,.28][i]+'" fill="'+(i>2?'white':'black')+'" d="'+p+'"/>').join('')+'</svg>'
   return 'url("data:image/svg+xml,'+encodeURIComponent(picture)+'")'
 }
-function blockCard(n,height){
-  const el=document.createElement('button'),ledger=n.i===2,word=ledger?'Ledger':'Block'
-  const {size,random,tx}=blockData(n,height)
+function blockCard(n,height,report){
+  const el=document.createElement('button'),ledger=n.ticker==='XRP',word=ledger?'Ledger':'Block'
+  const {size,random,tx}=report
+    ?{size:hosted.live.blockLabel(report),random:tilePattern(n.kind,height)}
+    :blockData(n,height)
+  if(report)el.dataset.hash=report.hash
   el.className='block-card'
   el.dataset.height=height
   el.setAttribute('aria-label',word+' '+fmt(height)+' details')
@@ -59,10 +67,17 @@ function blockCard(n,height){
   const title='<span class="block-height">'+fmt(height)+'</span>'
   el.innerHTML='<span class="block-cube" aria-hidden="true">'+
     '<span class="block-side"></span><span class="block-top"></span>'+
-    '<span class="block-face">'+title+'<span class="block-meta">'+size+' · <span class="block-age" data-height="'+height+'"></span></span></span>'+
+    '<span class="block-face">'+title+'<span class="block-meta">'+(size?size+' · ':'')+'<span class="block-age" data-height="'+height+'"></span></span></span>'+
     '<span class="block-back"><span class="block-state busy">Validating…</span>'+
     '<span class="block-state done">'+icon('M5 12l4 4L20 5')+'Validated</span>'+
     '<span class="block-caption">'+title+'<span class="block-meta">New '+word.toLowerCase()+'</span></span></span></span>'
+  if(report){
+    el.querySelector('.block-age').dataset.time=report.time||''
+    el.querySelector('.busy').textContent='Received'
+    el.querySelector('.done').lastChild.textContent=ledger?'Validated':'On chain'
+    el.onclick=()=>hosted.live.blockDetails(n,report)
+    return el
+  }
   el.onclick=()=>{
     const age=n.age+(n.height-height)*n.interval
     openPanel(n.name+' '+word.toLowerCase(),line(ledger?'Ledger index':'Block height',fmt(height))+
@@ -112,10 +127,15 @@ function nextBlock(n){
   refreshAges(n)
 }
 function showBlocks(n){
-  $('.cards').innerHTML='<div id="blocks"><div class="block-track" role="group" aria-label="'+(n.i===2?'Latest ledgers':'Latest blocks')+', newest first"></div></div>'
+  const ledger=n.ticker==='XRP'
+  $('.cards').innerHTML='<div id="blocks"><div class="block-track" role="group" aria-label="'+(ledger?'Latest ledgers':'Latest blocks')+', newest first"></div></div>'
   const track=$('.block-track')
-  track.style.setProperty('--duration',n.i===2?'2.95s':'4.4s')
-  for(let i=0;i<12;i++)track.append(blockCard(n,n.height-i))
+  track.style.setProperty('--duration',ledger?'2.95s':'4.4s')
+  if(liveMode){
+    for(const block of n.recent)track.append(blockCard(n,block.height,block))
+  }else{
+    for(let i=0;i<12;i++)track.append(blockCard(n,n.height-i))
+  }
   refreshAges(n)
   syncReplay()
   track.addEventListener('animationend',e=>{
@@ -134,14 +154,14 @@ function showBlocks(n){
   }
   $('#replay').onclick=replay
   // Let mobile visitors see the first validation once the row enters view.
-  if(typeof IntersectionObserver==='function'){
+  if(!liveMode&&typeof IntersectionObserver==='function'){
     observedTrack=new IntersectionObserver(entries=>{
       if(!track.isConnected||!entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.48))return
       observedTrack.disconnect()
       if(atTip(track)&&!track.firstElementChild.classList.contains('validating'))replay()
     },{threshold:[.48]})
     observedTrack.observe(track)
-  }else replay()
+  }else if(!liveMode)replay()
   let hold,dragged=false
   track.onpointerdown=e=>{
     dragged=false

@@ -1,0 +1,34 @@
+#orbit-manager{width:min(540px,94vw);padding:clamp(16px,4vw,25px);max-height:88dvh;overscroll-behavior:contain}
+#orbit-manager h3{margin:0;font-size:16px;font-weight:580;letter-spacing:-.3px}
+#orbit-manager .manager-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 22px;padding:4px;background:#090a11;border:1px solid var(--line);border-radius:14px}
+#orbit-manager button{min-height:36px;font-weight:520;color:#c0afff}
+#orbit-manager .manager-tabs button{border-radius:10px;color:var(--muted)}
+#orbit-manager [aria-pressed=true]{background:#292939;color:white!important}
+#orbit-manager article,#pairing,#invite,#archive-form{background:#ffffff04;padding:16px;border:1px solid var(--line);border-radius:15px;margin-top:12px}
+#orbit-manager small{display:block;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#orbit-manager article strong small{display:inline}
+#orbit-manager article .row{font-size:14px;margin:6px 0}
+#orbit-manager strong{font-weight:550;overflow-wrap:anywhere}
+#orbit-manager button[data-action=revoke],#manage-error{color:#ffa5a8}
+#manage-error:not(:empty){font-size:14px;margin-top:16px}
+#orbit-manager .primary{background:#bca5ff;color:#160f25;padding:11px 16px;font-weight:630;border-radius:11px;margin-top:16px;width:100%}
+#orbit-manager button:disabled{opacity:.6;cursor:wait}
+#orbit-manager label{display:block;font-size:13px;color:#c7c6d9;margin-top:13px}
+#orbit-manager label.row{display:flex;margin-top:14px}
+#orbit-manager select,#orbit-manager input:not([type=checkbox]){background:#0b0c13;color:#faf8ff;border-radius:10px;padding:10px;border:1px solid #ffffff24;font-size:14px}
+#orbit-manager input:not([type=checkbox]){cursor:text}
+#orbit-manager .manager-inputs{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+#orbit-manager .manager-inputs select,#orbit-manager input:not([type=checkbox]){width:100%;margin-top:7px;max-width:100%;display:block}
+#orbit-manager code{display:block;color:#cebeff;background:#0a0a13;user-select:all;word-break:break-all;border-radius:10px;padding:13px;letter-spacing:.03em;margin:10px 0;line-height:1.6}
+#pair-code{font-size:16px}
+#orbit-manager .geo-note{font-size:13px}
+#trend .totals{padding:22px 0 16px;font-size:14px;color:#ba9bff}
+#trend .totals>div+div{color:#62dcb7;text-align:right}
+#trend .totals strong{color:white;display:block;font-size:clamp(18px,4vw,25px);margin-top:6px;letter-spacing:-.04em}
+#trend .trend-plot{display:block;width:100%;height:auto}
+@media(max-width:480px){
+  #orbit-manager .manager-inputs{grid-template-columns:100%;gap:0}
+  #orbit-manager select,#orbit-manager input:not([type=checkbox]){font-size:16px}
+  #orbit-manager article{padding:12px}
+  #orbit-manager .row{flex-wrap:wrap;gap:6px}
+}

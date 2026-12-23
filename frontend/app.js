@@ -1,5 +1,36 @@
-const $=s=>document.querySelector(s),icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>',fmt=x=>x.toLocaleString('en-US'),coin=i=>'<span class="coin" style="--coin:'+nodes[i].color+'"><svg viewBox="0 0 32 32">'+['<text x="16" y="24" transform="rotate(12 16 16)" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="23" fill="white">₿</text>','<path fill="white" d="M2 22h3V9l11 11L27 9v13h3l-2 3h-5v-7l-7 7-7-7v7H4Z"/>','<path stroke="white" stroke-width="2.8" d="M6 9l7 6q3 2 6 0l7-6M6 23l7-6q3-2 6 0l7 6"/>'][i]+'</svg></span>';
-const nodes=[['Bitcoin','BTC','#ff9c41',978412,'1.04 TB','Bitcoin Core',600, '18d 7h'],['Monero','XMR','#ac83ff',3821750,'238 GB','monerod',120,'12d 3h'],['XRP','XRP','#5fadff',109145453,'74 GB','xrpld',4,'6d 21h']].map(([name,ticker,color,height,size,software,interval,up],i)=>({name,ticker,color,height,size,software,interval,up,i,age:[349,78,1][i]}))
+const hosted=JSON.parse(document.getElementById('orbit-config')?.textContent||'null')
+const liveMode=hosted?.mode==='live'
+const $=s=>document.querySelector(s),icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>',fmt=x=>x.toLocaleString('en-US'),coin=i=>'<span class="coin" style="--coin:'+nodes[i].color+'"><svg viewBox="0 0 32 32">'+['<text x="16" y="24" transform="rotate(12 16 16)" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="23" fill="white">₿</text>','<path fill="white" d="M2 22h3V9l11 11L27 9v13h3l-2 3h-5v-7l-7 7-7-7v7H4Z"/>','<path stroke="white" stroke-width="2.8" d="M6 9l7 6q3 2 6 0l7-6M6 23l7-6q3-2 6 0l7 6"/>'][nodes[i].kind]+'</svg></span>';
+// Keep the palette available even before pairing or when a coin has no instances.
+const coinPrefs=[['Bitcoin','BTC','#ff9c41'],['Monero','XMR','#ac83ff'],['XRP','XRP','#5fadff']]
+  .map(([name,ticker,color],i)=>({name,ticker,color,i,kind:i}))
+const nodes=liveMode?[]:coinPrefs
+if(!liveMode){
+  const examples=[[978412,'1.04 TB','Bitcoin Core',600,'18d 7h',349],[3821750,'238 GB','monerod',120,'12d 3h',78],[109145453,'74 GB','xrpld',4,'6d 21h',1]]
+  nodes.forEach((n,i)=>{
+    const [height,size,software,interval,up,age]=examples[i]
+    Object.assign(n,{height,size,software,interval,up,age})
+  })
+}
+if(hosted){
+  document.body.classList.add('hosted')
+  document.body.classList.toggle('live',liveMode)
+  $('#manage').hidden=false
+  const link=$('#mode-switch')
+  link.hidden=false
+  link.href=liveMode?'/?simulation=1':'/live'
+  link.textContent=liveMode?'Simulation':'Live'
+  link.title=liveMode?'Open the simulator':'Open the live dashboard'
+}
+if(liveMode){
+  $('#demo').textContent='Live'
+  $('#demo').title='View current reports'
+  $('#demo').removeAttribute('aria-controls')
+  $('#replay').hidden=true
+}else{
+  $('#demo').textContent='Simulation'
+  $('#note').textContent=nodes.length+' nodes'
+}
 let view=-1,paused=false,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,zoom=1,lon=-34,lat=27,clock=0,shown=[],pulses=[],active=[],hits=[],mining=true,rate=1,detail=null
 const kinds=['IPv4','IPv6','Tor','I2P','Unlocated'],colors=['#a78aff','#5aaafa','#e798fc','#45d7c1','#838599'],cities=[['London',-0.1,51.5],['Lisbon',-9,39],['Miami',-80,26],['São Paulo',-47,-23],['Montreal',-74,45],['Dallas',-97,33],['Lagos',3,6],['Nairobi',37,-1],['Frankfurt',9,50],['Reykjavík',-22,64],['Bogotá',-74,5],['Stockholm',18,59],['Cape Town',18,-34],['Dakar',-17,15],['Chicago',-88,42],['Paris',2,49],['Tokyo',140,36],['Sydney',151,-34],['Toronto',-79,44],['Oslo',11,60],['Madrid',-4,40],['Mexico City',-99,19],['Vancouver',-123,49],['Cairo',31,30],['Warsaw',21,52],['Santiago',-71,-33],['Berlin',13,52],['Helsinki',25,60],['New York',-74,41],['Buenos Aires',-58,-35],['San Francisco',-122,38],['Rome',12,42],['Singapore',104,1],['Accra',0,6],['Vienna',16,48],['Kingston',-77,18]]
 const countryNames=new Intl.DisplayNames(['en'],{type:'region'})
@@ -31,6 +62,7 @@ const modal=$('dialog'),openPanel=(name,html)=>{detail=null;$('dialog h2').textC
 $('#close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 function peer(p){
+  if(liveMode)return hosted.live?.peer(p)
   const location=p.k===4?'Unlocated':p.k>=2?'Private route':p.countryOnly?'Country only · approximate':'City'
   const note=p.k===4?'No city or country match was available, so this peer stays off the map.':
     p.k>=2?'The '+kinds[p.k]+' line is symbolic. Its position tells you neither the peer’s location nor whether it uses IPv4 or IPv6.':
@@ -54,6 +86,7 @@ function updatePeerOrigin(){
 }
 function totals(){if(detail){$('#rx').textContent=amount(detail.rx);$('#tx').textContent=amount(detail.tx)}}
 function list(k=-1){
+  if(liveMode)return hosted.live?.list(k)
   openPanel('Connections','<div class="row"><select aria-label="Network" id="filter">'+
     ['All networks',...kinds,'Country only'].map((s,i)=>'<option '+(i===k+1?'selected':'')+'>'+s+'</option>').join('')+
     '</select><small>Connection origin</small></div><p></p><div id="list"></div>')
@@ -95,10 +128,10 @@ const vpnCities={
   Sydney:[151.21,-33.87,'Australia'], Tokyo:[139.69,35.68,'Japan'], Toronto:[-79.38,43.65,'Canada']
 }
 const vpnDefaults={shared:'Amsterdam',BTC:'Miami',XMR:'Amsterdam',XRP:'São Paulo',shared6:'',BTC6:'',XMR6:'',XRP6:'',sharedBackup:'London',BTCBackup:'London',XMRBackup:'London',XRPBackup:'London'}
+if(liveMode)for(const key of Object.keys(vpnDefaults))if(key.endsWith('Backup'))vpnDefaults[key]=''
 const projections=['globe','map'],markerStyles=['satellites','islands','boats']
 const routePrefs={projection:'globe',mode:'node',color:'#b69aff',globe:'#af8eff',spinSpeed:1,spinMode:'swing',spinDirection:'east',dotSize:'volume',dotSpeed:1,pollMs:250,markers:'satellites',privateLines:'dashed'}
 routePrefs.vpn={vpnMode:'shared',split:false,preferred:0,privateVia:'auto',delay:60,remember:true,...vpnDefaults}
-const hosted=JSON.parse($('#orbit-config')?.textContent||'null')
 const colorKey='orbit.route-colors.v1'
 const isHex=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)
 try{
@@ -132,14 +165,14 @@ try{
   if(projections.includes(saved?.projection))routePrefs.projection=saved.projection
   if(saved?.privateLines==='solid')routePrefs.privateLines='solid'
   for(const key of ['globe','color'])if(isHex(saved?.[key]))routePrefs[key]=saved[key]
-  for(const node of nodes){
+  for(const node of coinPrefs){
     const color=saved?.palette?.[node.ticker]
     if(isHex(color))node.color=color
   }
 }catch{} // Keep session-only controls when browser storage is unavailable.
 // URL previews are temporary. Avoid saving them when editing unrelated controls.
 const baseView={projection:routePrefs.projection,markers:routePrefs.markers}
-const params=new URLSearchParams(location.search),preview=params.get('markers')
+const params=new URLSearchParams(liveMode?'':location.search),preview=params.get('markers')
 if(markerStyles.includes(preview))routePrefs.markers=preview
 if(projections.includes(params.get('view')))routePrefs.projection=params.get('view')
 // Opening the demo link leaves saved locations untouched until a VPN control is changed.
@@ -156,7 +189,7 @@ function clearPreview(key){
   history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash)
 }
 function displayPrefs(){
-  const palette=Object.fromEntries(nodes.map(n=>[n.ticker,n.color]))
+  const palette=Object.fromEntries(coinPrefs.map(n=>[n.ticker,n.color]))
   const settings={...routePrefs,vpn:{...routePrefs.vpn},palette,rate,mining}
   if(params.has('view'))settings.projection=baseView.projection
   if(params.has('markers'))settings.markers=baseView.markers
@@ -309,7 +342,7 @@ function bindLineSettings(){
     $('#compare-polls').textContent=routePrefs.projection==='map'?'Compare on map':'Compare on globe'
     $('#direction-row').hidden=routePrefs.spinMode!=='continuous'
     $('#shared-color').closest('.color-row').hidden=routePrefs.mode!=='single'
-    $('#by-node').style.setProperty('--preview',nodes.map(n=>n.color+' '+n.i*33.333+'% '+(n.i+1)*33.333+'%').join(','))
+    $('#by-node').style.setProperty('--preview',coinPrefs.map(n=>n.color+' '+n.i*33.333+'% '+(n.i+1)*33.333+'%').join(','))
     $('#one-color').style.color=routePrefs.color
   }
   bindLocations()
@@ -344,28 +377,31 @@ function bindLineSettings(){
     if(view<0)document.body.style.setProperty('--globe',color)
   })
   document.querySelectorAll('.node-color').forEach((el,i)=>{
-    el.oninput=()=>{nodes[i].color=el.value;refresh();saveDisplayPrefs();render()}
+    el.oninput=()=>{coinPrefs[i].color=el.value;refresh();saveDisplayPrefs();render()}
   })
   refresh()
 }
 $('#settings').onclick=()=>{
-  openPanel('Display settings',(hosted?'<div class="row access"><span>Shared settings · <small id="sync-status" role="status"></small></span><form action="/logout" method="post"><button type="submit">Sign out</button></form></div>':'')+'<p>Simulation only. Orbit does not read your IP or connect to a VPN.</p>'+
+  openPanel('Display settings',(hosted?'<div class="row access"><span>Shared settings · <small id="sync-status" role="status"></small></span><form action="/logout" method="post"><button type="submit">Sign out</button></form></div>':'')+(liveMode?'<p>Live dashboard · These preferences are separate from the simulator. Per-node polling overrides are in Manage.</p>':'<p>Simulation only. Orbit does not read your IP or connect to a VPN.</p>')+
     lineSettings()+
-    line('Traffic activity','<select aria-label="Traffic activity" id="speed"><option value="0.3">Quiet</option><option value="1">Normal</option><option value="2">Busy</option></select>')+
+    (liveMode?'':line('Traffic activity','<select aria-label="Traffic activity" id="speed"><option value="0.3">Quiet</option><option value="1">Normal</option><option value="2">Busy</option></select>'))+
     line('Show Monero mining','<input aria-label="Show Monero mining" type="checkbox" id="mine">')+
-    nodes.map(n=>line(n.name+' color','<input type="color" class="node-color" aria-label="'+n.name+' color" value="'+n.color+'">')).join('')+
+    coinPrefs.map(n=>line(n.name+' color','<input type="color" class="node-color" aria-label="'+n.name+' color" value="'+n.color+'">')).join('')+
     '<p>Select a Tor or I2P marker to see its peers. These markers are symbolic and do not reveal locations. Diamonds mark country estimates. Unlocated peers appear only in Connections.</p>')
   if(hosted)$('#sync-status').textContent=hosted.status||'Connecting…'
   bindLineSettings()
   $('#mine').checked=mining
   $('#mine').onchange=e=>{mining=e.target.checked;saveDisplayPrefs();render()}
+  if(liveMode)return
   $('#speed').value=rate
   $('#speed').onchange=e=>{rate=Number(e.target.value);$('#preview-rate').value=rate;saveDisplayPrefs()}
 }
-function insights(){const historical=peers.filter(p=>active.includes(p.n));openPanel('Insights',line('Received',amount(historical.reduce((s,p)=>s+p.rx,0)))+line('Sent',amount(historical.reduce((s,p)=>s+p.tx,0)))+'<p>Traffic totals since demo start</p>'+active.map(n=>'<h3 style="color:'+n.color+';margin:20px 0 10px">'+n.name+'</h3>'+line('Software',n.software)+line('Uptime',n.up)+[line('Mempool','18,724 transactions')+line('Fee estimate','6 sat/vB'),line('Transaction pool','137 transactions')+(mining?line('XMRig · Solo','1.18 kH/s')+line('P2Pool','Inactive'):''),line('Ledger history','24 hours')+line('Trusted validators','35')+line('Quorum','28')][n.i]).join(''))}
+function insights(){
+  if(liveMode)return hosted.live?.insights()
+  const historical=peers.filter(p=>active.includes(p.n));openPanel('Insights',line('Received',amount(historical.reduce((s,p)=>s+p.rx,0)))+line('Sent',amount(historical.reduce((s,p)=>s+p.tx,0)))+'<p>Traffic totals since demo start</p>'+active.map(n=>'<h3 style="color:'+n.color+';margin:20px 0 10px">'+n.name+'</h3>'+line('Software',n.software)+line('Uptime',n.up)+[line('Mempool','18,724 transactions')+line('Fee estimate','6 sat/vB'),line('Transaction pool','137 transactions')+(mining?line('XMRig · Solo','1.18 kH/s')+line('P2Pool','Inactive'):''),line('Ledger history','24 hours')+line('Trusted validators','35')+line('Quorum','28')][n.i]).join(''))}
 $('#insights').onclick=insights
 function strip(n){return '<div class="strip">'+Array.from({length:12},(_,i)=>'<span class="block" style="opacity:'+(.36+.64*i/11)+'"></span>').join('')+'<span class="block pending" title="Awaiting next update"></span></div>'}
-const pages=['#bitcoin','#monero','#xrp']
+const pages=liveMode?[]:['#bitcoin','#monero','#xrp']
 function changePage(i){
   if(i===view)return
   view=i
@@ -384,7 +420,8 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#globe-options
 document.addEventListener('keydown',e=>{if(e.key==='Escape')showTools(false)})
 $('#miner').onclick=$('#node-insights').onclick=insights
 $('#node-insights').innerHTML=icon('M4 19V9m8 10V4m8 15v-6')+'<span>Insights</span>'
-$('#miner').innerHTML=icon('M3 19l10-11 3 3L5 22zM6 4q12-3 15 12Q14 7 6 4Z')+'1.18 kH/s'
+const miningIcon=icon('M3 19l10-11 3 3L5 22zM6 4q12-3 15 12Q14 7 6 4Z')
+if(!liveMode)$('#miner').innerHTML=miningIcon+'1.18 kH/s'
 function displayNode(n){
   $('#identity').innerHTML=coin(n.i)+'<div><h1>'+n.name+' Node</h1><small>'+n.software+' · Mainnet</small></div>'
   $('#miner').hidden=n.i!==1||!mining
@@ -393,6 +430,7 @@ function displayNode(n){
   showBlocks(n)
 }
 function render(){
+if(liveMode)return hosted.live?.render()
 active=nodes.filter(n=>view<0||view===n.i);pulses=[];let n=nodes[view],all=!n
 $('#test-target').value=view
 $('#test-target').disabled=!all
@@ -414,6 +452,25 @@ $('.cards').innerHTML=nodes.map(n=>'<button class="card" style="--coin:'+n.color
 document.querySelectorAll('.card').forEach((b,i)=>b.onclick=()=>changePage(i))
 refreshConnections()
 }
+function drawBreakdown(total,all,unreported=0){
+  updateMarkers()
+  const labels=[...kinds,'No details'],parts=[],keys=[]
+  let angle=0
+  labels.forEach((name,i)=>{
+    const count=i===kinds.length?unreported:shown.filter(p=>p.k===i).length
+    if(!count)return
+    const end=angle+count/(shown.length+unreported)*360
+    const gap=Math.min(2,(end-angle)*.18)
+    const color=colors[i]||'#657089'
+    parts.push(color+' '+angle+'deg '+(end-gap)+'deg','#11121d '+(end-gap)+'deg '+end+'deg')
+    keys.push('<button data-k="'+i+'"><i class="dot" style="--c:'+color+'"></i>'+name+'<b>'+fmt(count)+'</b></button>')
+    angle=end
+  })
+  $('.ring').style.background=parts.length?'conic-gradient('+parts+')':'#282938'
+  $('.ring').innerHTML='<span><b>'+total+'</b>'+(all?'Connections':'Peers')+'</span>'
+  $('.key').innerHTML=keys.join('')
+  document.querySelectorAll('.key button').forEach(b=>b.onclick=()=>+b.dataset.k===kinds.length?insights():list(+b.dataset.k))
+}
 function refreshConnections(){
 const all=view<0
 shown=peers.filter(p=>active.includes(p.n)&&connected(p))
@@ -425,10 +482,7 @@ for(const [p,delta] of sampler.pending){
   sampler.pending.delete(p)
 }
 pulses=pulses.filter(({p})=>connected(p))
-updateMarkers()
-let a=0,segments=[],keys=''
-kinds.forEach((s,i)=>{let count=shown.filter(p=>p.k===i).length;if(!count)return;let b=a+count/shown.length*360;segments.push(colors[i]+' '+a+'deg '+(b-2)+'deg','#11121d '+(b-2)+'deg '+b+'deg');a=b;keys+='<button data-k="'+i+'"><i class="dot" style="--c:'+colors[i]+'"></i>'+s+'<b>'+count+'</b></button>'})
-$('.ring').style.background=shown.length?'conic-gradient('+segments+')':'#282938';$('.ring').innerHTML='<span><b>'+shown.length+'</b>'+(all?'Connections':'Peers')+'</span>';$('.key').innerHTML=keys;document.querySelectorAll('.key button').forEach(b=>b.onclick=()=>list(+b.dataset.k))
+drawBreakdown(shown.length,all)
 if(!all){
   const n=nodes[view]
   const mode=n.trial.peers
@@ -453,7 +507,7 @@ document.querySelectorAll('.card').forEach((el,i)=>{
 })
 $('.stats').innerHTML=[['Total storage','1.35 TB'],['Inbound',shown.filter(p=>p.origin==='Inbound').length],['Outbound',shown.filter(p=>p.origin==='Outbound').length]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')
 }
-setInterval(()=>{
+if(!liveMode)setInterval(()=>{
   if(paused)return
   tickLocations()
   if(document.hidden)return
@@ -471,6 +525,8 @@ setInterval(()=>{
   }
 },1000)
 initPolls()
-initLocations()
-view=pages.indexOf(location.hash.toLowerCase())
-render()
+if(!liveMode){
+  initLocations()
+  view=pages.indexOf(location.hash.toLowerCase())
+  render()
+}

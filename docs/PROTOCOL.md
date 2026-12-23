@@ -1,51 +1,52 @@
-# Proposed collector protocol
+# Orbit monitoring protocol
 
-**Status** — v0.2.0 hosts a simulation with synchronized settings. These rules describe future behavior. Snapshot format `1.0` is a draft data contract, independent of the application release number. No live endpoint is available.
+This page describes the v1.0.0-beta.1 implementation. The [snapshot schema](../shared/node-snapshot.schema.json) has its own format version. See [the adapter reference](COLLECTOR.md) for what each daemon supplies.
 
-## Connection and permissions
+## Agent connection
 
-The collector opens an outbound secure WebSocket (WSS) to the dashboard. Mutual TLS authenticates both endpoints. Bind each certificate to its registered node ID, check revocation and reject messages that claim a different identity. Keep browser sessions separate. See [security design](SECURITY.md) for pairing and renewal.
+Agents initiate all connections to the collector listener on TCP 8444 by default. Enroll over HTTPS using the [pinned collector authority](SECURITY.md). All requests use TLS 1.3. Pairing is the only collector action available before certificate authentication. The listener rejects requests carrying a browser Origin header.
 
-The socket can carry messages both ways. An authenticated administrator can change the desired sampling interval for all nodes or override one node. The dashboard can also signal whether a view is active and request a full refresh. Accept only these narrowly defined controls, validate values locally, rate-limit requests and reject unknown fields. No message can specify commands, file paths, node API methods, credentials or arbitrary destinations.
-
-## Reporting cycle
-
-| Event | Collector and dashboard behavior |
+| Route | Request and result |
 | --- | --- |
-| Connect or reconnect | Send a complete [snapshot](../shared/node-snapshot.schema.json). Seed counters quietly. The dashboard can serve new viewers from its current state. |
-| Peer activity | Send only changed cumulative counters, new connections and explicit closures. A missing entry in a partial response does not imply a closure. |
-| New block or validated ledger | Refresh recent history, newest first, up to 12 items. Check hashes as well as heights. Replace divergent history and animate each newly observed tip once. |
-| Quiet interval | Send a heartbeat with collector health and the time of the last successful node sample. A working collector and a responsive node are separate states. |
-| Lost continuity | Mark affected data stale, display its age, stop creating dots and request a new baseline. Never replay a backlog as a sudden burst. |
-| Settings change | Confirm the applied interval. Keep desired and effective values distinct during backoff. Apply pending changes when a collector reconnects. |
+| `POST /pair` | JSON fields `code`, `coin` and `csr` (PEM certificate signing request). Returns the assigned `id`, PEM `certificate` and PEM `ca`. |
+| `POST /renew` | Send a new `csr` over mutual TLS with the existing key. Returns the same response shape. |
+| `GET /stream` | Upgrade to a secure WebSocket with an active registered client certificate. One stream per registered identity. Reconnection supersedes the older stream. |
 
-Each proposed report envelope carries message type, node ID, session ID, increasing sequence number and UTC sample time. Keep transport fields outside the strict snapshot object. Start a new session when the collector or node restarts or counters lose continuity. Reject duplicate or out-of-order changes. On a gap, resynchronize from a snapshot. Replace state only after validation. The schema covers full payloads only. Envelope and change-message schemas still need definition and tests.
+## Agent messages
 
-## Sampling targets
+The agent sends JSON text frames. Every frame includes a `type`, a `seq` number starting at 1 on each stream and increasing by one, and `ms`, the effective sampling interval in milliseconds. Use the [sender](../collector/cmd/orbit-agent/stream.go) and [receiver](../backend/stream.go) as implementation references.
 
-| Data | Interval |
+| Type | Payload and handling |
 | --- | --- |
-| Active peer traffic | 250 ms by default. Allow 100, 250, 500, 1000 or 2000 ms after per-adapter performance testing. |
-| Peer traffic with no active viewer | 5 seconds |
-| Status, totals and optional mining | 5 to 15 seconds |
-| Optional origin check | 10 minutes per enabled IP family |
-| Directory measurement when needed | At most hourly |
+| `snapshot` | A full `snapshot` object. Required for initial readings and after loss of the baseline. The node ID and coin must match the certificate registration. |
+| `delta` | `sampled_at`, `changed` with complete new or changed peer entries and `closed` with removed aliases. Only a complete baseline permits peer changes. Empty lists convey a quiet interval. |
+| `offline` | The agent could not read the node. Discard its active baseline. The dashboard can still distinguish a connected collector from a working daemon. |
 
-Use one polling loop per node regardless of browser count. Avoid overlapping calls. Back off when a node is overloaded and report the effective interval. Bound queue and message sizes. If a consumer falls behind, replace obsolete updates with a fresh snapshot.
+The agent sends a fresh full report when non-peer fields change, when detail is incomplete and at least about every 15 seconds while successfully sampling. Partial reports describe available entries only. Missing peers on partial reports do not prove a connection closed.
 
-## Reading the snapshot
+The server checks each reconstructed snapshot against the schema and [additional constraints](../shared/validate.go). A sequence gap, invalid state, oversized frame (over 2 MiB), missed read deadline (22 seconds), prolonged lack of full snapshots or excess message rate closes the connection. The rate budget refills at 20 frames per second. The collector reconnects with backoff and establishes a new baseline.
 
-- Validate with JSON Schema Draft 2020-12 and format checking enabled. Independently validate addresses, field limits, coin and network, uniqueness of connection aliases, and agreement between complete lists and counts.
-- `null` means unknown or unavailable. Zero indicates a measured zero. An empty complete peer list confirms no peers. `peers.detail` distinguishes complete, partial and unavailable results. Keep issue codes short and exclude raw errors.
-- Use an opaque alias for each connection lifetime. Two connections to the same address have distinct aliases. Never expose a node’s internal peer identifiers.
-- `direction` records who initiated the connection. Either side can send data afterward. Compare `rx_bytes` and `tx_bytes` independently within one node, session and connection. Encode cumulative bytes as decimal strings and subtract using exact integers.
-- A rise from 12,000 to 15,000 received bytes produces 3,000 bytes of inward activity. If 250 ms elapsed, the mean rate was 12,000 bytes per second. Animate outward traffic independently. Each dot summarizes a sampling window. Exact packet times and message contents are unavailable.
-- Use actual elapsed time for rates. On a decrease, missing counter, reconnect or initial observation, establish a new baseline without issuing a dot. Node totals must come from the application because closed peers disappear from live lists.
+The sole control message from the server is a polling request such as `{"type":"poll","ms":250}`. With viewers, supported requests are 100, 250, 500, 1000 and 2000 ms. Without live viewers the server requests 5000 ms. The agent can increase its effective interval to protect the node. Commands cannot specify paths, URLs or RPC methods.
 
-## Location privacy
+## Counters and locations
 
-Direct, public peer addresses may be sent without ports over the authenticated connection for an in-memory lookup against a local geographic database. Omit private addresses and hidden destinations. Never log raw addresses, store them in history, send them to third-party lookup services or include them in public fixtures. Send the browser only the alias and approximate location needed for display.
+- `null` means unavailable. Zero indicates a measured zero. A complete empty list confirms no peers. `peers.detail` distinguishes complete, partial and unavailable results.
+- Each connection has an opaque alias. `direction` records who initiated the connection. Compare `rx_bytes` and `tx_bytes` independently within one node, session and connection. The decimal strings preserve integer precision. Both counters can rise on the same connection.
+- A rise from 12,000 to 15,000 received bytes produces 3,000 bytes of inward activity. If 250 ms elapsed, the mean rate was 12,000 bytes per second. Each dot summarizes activity over an interval. A missing counter or reset starts a quiet baseline.
+- Direct public peer addresses without ports can reach the dashboard for local in-memory lookup. The server removes addresses from the browser view. Historical storage contains aggregates. Tor and I2P have no location or implied address family.
+- Public origin checks are optional. A failed check says nothing conclusive about node connectivity. See [visualization settings](VISUALIZATION.md).
 
-Public origin checks are optional. A failed check says nothing conclusive about node connectivity. Use the preferred family, the other family, a last known pin for up to 60 seconds by default, then the saved fallback. With no pin, retain connections in the list. Split view can draw each direct family from its own pin.
+## Browser interface
 
-Tor and I2P always carry a null address. Use the selected origin as a visual anchor, with the priority pin as default. Boats, islands and satellites have no geographic meaning. Never infer an exit country or underlying IP family. For direct peers, fall back from city to approximate country and then to **Unlocated**. Keep observed private-network traffic visible even if both public address checks fail.
+Sign in over HTTPS on TCP 8443 by default. Each operation below requires the dashboard session. Send JSON for changes except for encrypted archives.
+
+| Route | Purpose |
+| --- | --- |
+| `GET` or `PATCH /api/settings` | Simulation profile. Send changed fields only. |
+| `GET` or `PATCH /api/live/settings` | Live profile. The corresponding change streams are `/api/events` and `/api/live/events`. |
+| `GET /api/live` | Server-sent events with complete, redacted current views. Slow clients can skip intermediate states. |
+| `GET /api/nodes` | Registrations, health, fingerprint and database availability. |
+| `POST /api/invite` | Supply `name` and `coin` (BTC, XMR or XRP) to obtain a short-lived code. |
+| `POST /api/node` | Supply `id` and `action` (pause, resume, revoke or poll). For poll include `poll_ms`. Zero restores the global default. |
+| `GET /api/history` | Provide `id` and `hours` (1, 24, 168 or 720) as query parameters for [minute summaries](DATABASE.md). |
+| `POST /api/backup` or `POST /api/restore` | Multipart form with dashboard key, archive passphrase and optional history choice or encrypted archive. See [recovery](BACKUP.md). |

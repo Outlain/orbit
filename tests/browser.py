@@ -5,13 +5,15 @@ import shutil
 import sys
 
 from playwright.sync_api import expect, sync_playwright
+from live_browser import check_live, check_live_preferences
+from manager_browser import check_manager
 
 
 def open_settings(page):
     expect(page.locator("#demo")).to_have_text("Simulation")
     expect(page.locator(".cards .card")).to_have_count(3)
     page.locator("#settings").click()
-    expect(page.locator("dialog")).to_be_visible()
+    expect(page.locator("dialog:has(#content)")).to_be_visible()
     expect(page.locator("#sync-status")).to_have_text("Synced")
 
 
@@ -47,7 +49,7 @@ def sign_in(browser, url, key, errors, mobile=False):
 
 
 def check_shared_settings(page):
-    expect(page.locator("dialog")).to_be_visible()
+    expect(page.locator("dialog:has(#content)")).to_be_visible()
     expect(page.locator('input[name="projection"][value="map"]')).to_be_checked()
     expect(page.locator("#globe-options")).to_have_attribute("aria-label", "Map controls")
     expect(page.locator('input[name="settings-poll"][value="500"]')).to_be_checked()
@@ -95,6 +97,14 @@ def run(browser, url, key):
         open_settings(page)
         check_shared_settings(page)
         check_pages(page)
+    check_live(desktop)
+    check_live(mobile)
+    check_live_preferences(desktop, mobile)
+    for page in (desktop, mobile):
+        open_settings(page)
+        check_shared_settings(page)
+        page.locator("#close").click()
+    check_manager(mobile, key)
     if errors:
         raise AssertionError(f"Orbit browser errors: {len(errors)} ({errors[0]})")
 
@@ -112,4 +122,4 @@ if __name__ == "__main__":
             run(browser, sys.argv[1], Path(sys.argv[2]).read_text().strip())
         finally:
             browser.close()
-    print("Desktop and mobile settings synchronization, reload and navigation passed.")
+    print("Desktop and mobile settings, navigation and live report checks passed.")

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0-beta.1 — Live node monitoring
+
+- Added local Go collectors for Bitcoin Core, Monero and XRP Ledger, with optional Monero mining statistics. Paired collectors send readings over mutually authenticated WebSockets.
+- Added live maps, measured traffic and recent blocks or ledgers. Kept the standalone simulation and separated the two hosted settings profiles. Added local geographic lookup and optional origin checks.
+- Added one-use invitations, automatic collector renewal, per-node polling, pause and revocation. Added 30 days of minute summaries and passphrase-encrypted export and restore.
+- Added a Linux systemd installer, AMD64 and ARM64 downloads, checksums and a [guide for each VM](docs/NODE-SETUP.md). Existing dashboard operators should read the [upgrade instructions](docs/INSTALLATION.md#upgrading-from-v020) for the new port.
+- See [test coverage and limitations](docs/TESTING.md) before deploying on a private network.
+
 ## v0.2.0 — Shared dashboard settings
 
 - Added a Go HTTPS dashboard, generated or custom certificates, private sign-in key, session expiry, sign-out and key rotation.

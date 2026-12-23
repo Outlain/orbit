@@ -1,6 +1,6 @@
 # Built-in simulation
 
-Use the [Go dashboard or standalone frontend](../docs/INSTALLATION.md). For the hosted version, sign in first and then open a scenario. The simulator uses the same rendering code for all views. The browser generates sample traffic and block events locally. Each reload starts a fresh session.
+Use the [Go dashboard or standalone frontend](../docs/INSTALLATION.md). For the hosted version, sign in first and then open a scenario at the dashboard root. Use `/?simulation=1` to open the saved simulation even with paired nodes. The simulator uses the same rendering code for all views. The browser generates sample traffic and block events locally. Each reload starts a fresh session.
 
 Append a query or a page name to the local dashboard URL to start a scenario.
 
@@ -11,8 +11,8 @@ Append a query or a page name to the local dashboard URL to start a scenario.
 | `?markers=satellites#bitcoin` | Bitcoin with private network markers to the side |
 | `?vpn=dual` | Different IPv4 and IPv6 origins |
 | `?poll=compare` | Change the sampling interval without leaving the map |
-| `#xrp` | Watch the latest validated ledger animation |
+| `?simulation=1#xrp` | Watch the latest validated ledger animation |
 
-Use **Simulation** to test a failed address lookup separately from loss of peer activity. Use **Settings** to choose appearance and timing. A preview parameter can override a saved choice when the page loads. Remove the query string to return to the saved defaults.
+Use **Simulation** to test a failed address lookup separately from loss of peer activity. Use **Settings** to choose appearance and timing. A preview parameter can override a saved choice when the page loads. Choose Simulation to return to saved simulation defaults.
 
 The scenario logic is bundled with the frontend for offline use. See [polling.js](../frontend/polling.js), [locations.js](../frontend/locations.js) and [blocks.js](../frontend/blocks.js).

@@ -26,7 +26,7 @@ func testDashboard(t *testing.T, dir string) (*httptest.Server, string, *dashboa
 	if err != nil {
 		t.Fatal(err)
 	}
-	app := &dashboard{&auth{key: key, sessions: map[string]time.Time{}, failures: map[string]attempts{}}, db}
+	app := &dashboard{auth: &auth{key: key, sessions: map[string]time.Time{}, failures: map[string]attempts{}}, store: db}
 	handler, err := app.handler(os.DirFS("../frontend"))
 	if err != nil {
 		t.Fatal(err)

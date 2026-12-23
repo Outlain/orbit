@@ -1,6 +1,7 @@
 // Loaded only by the authenticated dashboard. The standalone frontend never
 // contacts an API. The server sends complete snapshots, clients edit leaves.
 ;(() => {
+  const api=hosted.mode==='live'?'/api/live':'/api'
   let previous=displayPrefs(), latest=hosted, pending={}
   let saving=false, connected=false, retry, delay=1000, expired=false
   const empty=obj=>Object.keys(obj).length===0
@@ -32,7 +33,7 @@
     const changes=delta(previous,latest.settings)
     if(empty(changes))return
     const {palette,vpn:locations,rate:activity,mining:showMining,...prefs}=changes
-    if(palette)for(const n of nodes)if(palette[n.ticker])n.color=palette[n.ticker]
+    if(palette)for(const n of coinPrefs)if(palette[n.ticker])n.color=palette[n.ticker]
     if(activity!==undefined){
       rate=activity
       $('#preview-rate').value=rate
@@ -85,7 +86,7 @@
     pending={}
     status()
     try{
-      const response=await fetch('/api/settings',{
+      const response=await fetch(api+'/settings',{
         method:'PATCH',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(patch),keepalive:true,signal:AbortSignal.timeout(12000)
       })
@@ -111,7 +112,7 @@
     previous=settings
     flush()
   }
-  const stream=new EventSource('/api/events')
+  const stream=new EventSource(api+'/events')
   stream.onmessage=event=>{
     connected=true
     receive(JSON.parse(event.data))
@@ -121,7 +122,7 @@
     connected=false
     status()
     try{
-      const response=await fetch('/api/settings')
+      const response=await fetch(api+'/settings')
       if(response.status===401)return signIn()
       if(response.ok)receive(await response.json())
     }catch{} // EventSource retries transient connection errors.

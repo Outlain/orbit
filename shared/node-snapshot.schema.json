@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Orbit node snapshot 1.0 (proposal)",
+  "title": "Orbit node snapshot 1.0",
   "description": "A complete report from a single node. The synthetic examples omit addresses. See docs/PROTOCOL.md for continuity, validation and redaction rules.",
   "examples": [
     {

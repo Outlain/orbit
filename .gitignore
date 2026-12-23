@@ -51,3 +51,7 @@ tmp/
 bin/
 *.test
 *.out
+__pycache__/
+*.pyc
+*.age
+identity.json

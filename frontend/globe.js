@@ -48,16 +48,18 @@ function projectOrigins(){
   const homes=new Map()
   function add(n,city,family){
     if(!homes.has(city)){
-      let [a,b,z]=project(...vpnCities[city])
+      const point=liveMode?hosted.live.point(city):vpnCities[city]
+      let [a,b,z]=project(point[0],point[1])
       if(z<0){
         const angle=Math.atan2(b-cy,a-cx)
         a=cx+Math.cos(angle)*r;b=cy+Math.sin(angle)*r
       }
-      homes.set(city,{city,a,b,far:z<0,origins:[]})
+      homes.set(city,{city:liveMode?point[2]:city,a,b,far:z<0,origins:[]})
     }
     homes.get(city).origins.push({n,family})
   }
   for(const n of active){
+    if(liveMode&&n.waiting)continue
     const v4=vpnFor(n,0),v6=vpnFor(n,1)
     if(!v4)continue
     if(v4===v6)add(n,v4,n.origin.family<0?n.origin.source:'')
@@ -72,6 +74,7 @@ function originTag(origins){
   const {n,family}=origins[0]
   if(origins.length===active.length&&origins.every(o=>o.family===family))return family
   if(origins.length===1)return n.ticker+(family?' '+family:'')
+  if(liveMode&&origins.length>3)return origins.length+' origins'
   return origins.map(o=>o.n.ticker+(o.family?' '+(o.family.startsWith('IP')?o.family.slice(2):o.family):'')).join('/')
 }
 // Try the space above and below each pin, sliding to the edge of nearby labels or islands.
@@ -115,7 +118,8 @@ function drawOrigins(homes,markers){
     if(flat&&(a<0||a>w||b<0||b>h))continue
     const tag=originTag(origins)
     const color=tag&&origins.length===1?origins[0].n.color:'#ffffff'
-    const title=(tag?' · '+city:city+' VPN')+(far?' · far side':'')
+    const label=liveMode&&city.length>23?city.slice(0,22)+'…':city
+    const title=(tag?' · '+label:liveMode?label:label+' VPN')+(far?' · far side':'')
     const width=c.measureText(tag+title).width+18
     const [x,y]=labelSpot(a,b,width,used)
     used.push([x+width/2,y,width/2,12])
@@ -158,31 +162,39 @@ else drawGlobe(c,accent)
 const homes=projectOrigins()
 hits=[]
 const shared=!single&&routePrefs.mode==='single'
-const markers=placeMarkers(ocean,single),links=new Map()
+const markers=placeMarkers(ocean,single),links=new Map(),placed=new Map()
 function route(p,i){
   p.path=null
   if(p.k===4)return
   const network=p.k===2||p.k===3
   const color=shared?routePrefs.color:p.n.color
-  const home=homes.get(vpnFor(p.n,p.network))
+  const city=vpnFor(p.n,p.network),home=homes.get(city)
   if(!home)return
-  const {a,b,city}=home
-  const key=network&&p.k+color+city
+  const {a,b}=home
+  const key=network?p.k+color+city:liveMode?city+color+p.x+','+p.y:null
+  if(key&&links.has(key)){p.path=links.get(key);return}
   let x,y,bend
   if(network){
     // A shared line color must not merge routes from different VPNs.
-    if(links.has(key)){p.path=links.get(key);return}
     const point=markers[p.k-2]
     if(!point)return
     x=point[0];y=point[1]
-    const offset=shared||single?0:(p.n.i-.5)*20
+    const offset=shared||single?0:(p.n.kind-.5)*20
     const span=flat?Math.min(52,worldMap.height*.13):ocean?Math.min(44,r*.22):Math.min(42,w*.06)
     bend=(p.k===2?-span:span)+offset
   }else{
     const point=project(p.x,p.y)
     if(point[2]<0)return
     x=point[0];y=point[1]
-    if(!single)while(hits.some(hit=>hit.x===x&&hit.y===y))x+=compact?5:7
+    if(!single){
+      // A country lookup can put many peers at the same point. Offset only
+      // distinct routes to avoid drifting far away from the real location.
+      const key=x+','+y
+      if(!placed.has(key))placed.set(key,new Set())
+      const routes=placed.get(key)
+      routes.add(color)
+      x+=[...routes].indexOf(color)*(compact?5:7)
+    }
     bend=-Math.min(88,Math.hypot(x-a,y-b)*.37)-i%3*4
   }
   let q=(x+a)/2,ty=(y+b)/2
@@ -209,7 +221,8 @@ function route(p,i){
   if(dashed)c.setLineDash([6,5])
   c.stroke()
   if(dashed)c.setLineDash([])
-  if(network){links.set(key,p.path);return}
+  if(key)links.set(key,p.path)
+  if(network)return
   glow(x,y,9,color+'88')
   if(p.countryOnly){
     const size=compact?6:7
@@ -240,7 +253,7 @@ function syncProjection(){
   })
   const title=flat?'Map controls':'Globe controls'
   menu.title=title;menu.setAttribute('aria-label',title)
-  canvas.setAttribute('aria-label',flat?'Simulated peer traffic on a world map. Zoom in to pan or select a marker.':'Simulated peer traffic. Drag to rotate or select a marker.')
+  canvas.setAttribute('aria-label',(liveMode?'Live':'Simulated')+(flat?' peer traffic on a world map. Zoom in to pan or select a marker.':' peer traffic. Drag to rotate or select a marker.'))
   controls()
 }
 function setProjection(value){
@@ -258,7 +271,7 @@ function controls(){
   const tools=$('.tools')
   tools.replaceChildren()
   paths.forEach((path,i)=>{
-    if(i===3&&flat)return
+    if((i===3&&flat)||(i===4&&liveMode))return
     const button=document.createElement('button')
     button.className='icon'
     button.title=labels[i]
@@ -336,12 +349,14 @@ function frame(now){
         lon=spinOrigin+Math.sin(spinPhase)*21
       }
     }
-    const polling=clock>=sampler.nextPoll
-    sampler.advance(clock,shown,rate,rand,(p,tx,bytes,at)=>{
-      const start=dotClock-(clock-at)*routePrefs.dotSpeed
-      pulses.push({start,p,tx,bytes})
-    })
-    if(polling)totals()
+    if(!liveMode){
+      const polling=clock>=sampler.nextPoll
+      sampler.advance(clock,shown,rate,rand,(p,tx,bytes,at)=>{
+        const start=dotClock-(clock-at)*routePrefs.dotSpeed
+        pulses.push({start,p,tx,bytes})
+      })
+      if(polling)totals()
+    }
     pulses=pulses.filter(p=>dotClock-p.start<dotDuration)
   }
   draw()

@@ -41,13 +41,14 @@ function vpnGroup(key,name){
     <select id="vpn-${key+suffix}" aria-label="${name} ${label}" data-vpn="${key+suffix}">${extra+cityOptions(true)}</select>
   </div>`
   return '<div class="vpn-pair">'+(key==='shared'?'':'<strong>'+name+'</strong>')+
-    row('','IPv4')+row('6','IPv6','<option value="">Same as IPv4</option>')+
+    (liveMode?'':row('','IPv4')+row('6','IPv6','<option value="">Same as IPv4</option>'))+
     row('Backup','Fallback','<option value="">None · unlocated</option>')+'</div>'
 }
 function locationSettings(){
   return `<fieldset class="line-options vpn-options">
-    <legend>VPN locations</legend>
-    <button class="row" id="test-open">${icon('M3 17l4-8 4 6 4-11 3 9h3')}Test locations &amp; peer activity</button>
+    <legend>${liveMode?'Node locations':'VPN locations'}</legend>
+    ${liveMode?'<p>Orbit uses the collector’s reported location when available. Choose an optional fallback for nodes without a location.</p>':''}
+    <button class="row" id="test-open" ${liveMode?'hidden':''}>${icon('M3 17l4-8 4 6 4-11 3 9h3')}Test locations &amp; peer activity</button>
     <label class="color-row row vpn-toggle">Show both IPv4 and IPv6 origins
       <input type="checkbox" id="split-ip" data-vpn="split">
     </label>
@@ -70,11 +71,11 @@ function locationSettings(){
     </details>
     <div class="line-modes">
       <label><input type="radio" name="vpnMode" value="shared"><span>Shared</span></label>
-      <label><input type="radio" name="vpnMode" value="separate"><span>Per node</span></label>
+      <label><input type="radio" name="vpnMode" value="separate"><span>${liveMode?'Per coin':'Per node'}</span></label>
     </div>
     <div id="shared-vpn">${vpnGroup('shared','All nodes')}</div>
-    <div id="node-vpns">${nodes.map(n=>vpnGroup(n.ticker,n.name)).join('')}</div>
-    <p>Locations only move the map pin. The node reports its own peer activity. To test Tor or I2P alone, select Bitcoin or Monero in Simulation.</p>
+    <div id="node-vpns">${coinPrefs.map(n=>vpnGroup(n.ticker,n.name)).join('')}</div>
+    <p ${liveMode?'hidden':''}>Locations only move the map pin. The node reports its own peer activity. To test Tor or I2P alone, select Bitcoin or Monero in Simulation.</p>
   </fieldset>`
 }
 function saveLocation(key,value){
@@ -85,6 +86,7 @@ function saveLocation(key,value){
   refreshOrigins([key])
 }
 function refreshOrigins(keys){
+  if(liveMode)return hosted.live?.origins()
   for(const n of nodes){
     const prefix=vpn.vpnMode==='shared'?'shared':n.ticker
     if(keys.some(key=>key==='vpnMode'||key===prefix||key===prefix+'6')){

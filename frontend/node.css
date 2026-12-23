@@ -301,3 +301,86 @@ body:not(.individual).flat .projection-switch{right:190px}
 .access small,.access button{color:var(--accent)}
 .access button{padding:8px 0 8px 8px;white-space:nowrap}
 .access button:disabled{opacity:.55;cursor:wait}
+
+/* The hosted app has a mode switch and a private management panel. */
+.hosted header>div{gap:14px}
+.hosted header .brand,.hosted header>div>.flex{flex:none}
+.hosted header>div>.flex{gap:8px}
+.hosted nav{min-width:0;overflow:auto;scrollbar-width:thin}
+.hosted nav button{white-space:nowrap;flex-shrink:0}
+.hosted nav button span:not(.coin){max-width:145px;overflow:hidden;text-overflow:ellipsis}
+.hosted nav button .coin{flex:none}
+#mode-switch,#manage{display:flex;align-items:center;color:#c1c2d3;text-decoration:none;padding:9px 5px;font-size:13px;font-weight:520}
+#mode-switch::before{content:'⇄';margin-right:5px;font-size:15px;line-height:1}
+#mode-switch:hover,#manage:hover{color:white}
+#manage{gap:6px;margin-right:3px}
+#manage svg{width:17px}
+.live #demo{color:#7fe6c1;background:#5ef0bb10}
+.live #demo:after{display:none}
+.live #demo:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.live .card .row .flex,.live .card .row .flex>div,.live #identity,.live #identity>div{min-width:0}
+.live .card .row :is(strong,small),.live #identity :is(h1,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .card .ok,.live .node-head .flex:last-child{flex:none}
+.live .card .strip{color:var(--muted);font-size:13px}
+.live .runtime{font-size:14px}
+.live .runtime:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fe6c1;margin:0 6px 2px 0}
+.live .runtime.is-down:before{background:#ffbb98}
+.live .stats{gap:10px;justify-content:space-between}
+.live .stats b{font-size:clamp(16px,1.6vw,22px)}
+.live .ring b{font-size:clamp(27px,4vw,36px)}
+.live.individual .ring b{font-size:clamp(28px,4vw,48px)}
+.live-empty{padding:24px;text-align:center}
+.live-empty button{color:var(--accent)}
+.live-hash,.live #content .line>span,.live .peer-row,#live-reports h3{overflow-wrap:anywhere}
+.live #content .line>span:first-child{min-width:34%}
+#live-reports h3{font-size:18px;margin:20px 0 12px}
+.live-warning{color:#ffce99}
+.live #poll-preview{grid-template-columns:146px minmax(0,530px) 30px}
+.live #poll-preview .poll-options{grid-area:auto}
+@media(min-width:1100px) and (max-height:895px){
+  .hosted.individual header>div{justify-content:space-between}
+  .hosted.individual .brand{display:flex}
+  .hosted.individual nav{margin:0}
+  .hosted.individual .node-head{position:static;height:auto;width:100%;margin-bottom:10px;padding:0;pointer-events:auto}
+}
+@media(max-width:1000px){
+  #manage span{display:none}
+  #manage svg{width:20px}
+  .hosted header>div>.flex{gap:6px}
+}
+@media(max-width:830px){
+  .live #poll-preview{grid-template-columns:1fr 30px}
+  .live #poll-preview .poll-options{grid-area:2/1/3/-1}
+}
+@media(max-width:800px){
+  .hosted nav button{flex:1 0 auto}
+  .live .stats{justify-content:space-around}
+}
+@media(max-width:430px){
+  .hosted header>div{gap:9px}
+  .hosted .brand{font-size:19px;gap:6px}
+  .hosted .brand svg{width:29px;height:29px}
+  .hosted header>div>.flex{gap:4px}
+  .hosted #demo{padding:8px;font-size:12px}
+  #mode-switch{font-size:12px}
+  .live .runtime{font-size:12px;max-width:48%}
+  .hosted nav button{padding-inline:7px}
+}
+@media(max-width:373px){
+  .hosted header>div{gap:6px}
+  .hosted .brand{width:30px;font-size:0;gap:0}
+  .hosted #manage{margin-right:0}
+}
+.live-empty .pill{display:inline-flex}
+.live .card .strip .block{max-width:calc((100% - 55px)/12)}
+.live .key{min-width:120px}
+.live #live-count{font-size:13px}
+@media(min-width:801px) and (max-width:930px){
+  .live .key{min-width:106px}
+  .live .key button{gap:7px;font-size:13px}
+}
+@media(min-width:380px) and (max-width:800px){
+  #manage svg{display:none}
+  #manage span{display:inline}
+  #manage{font-size:12px;padding-inline:2px}
+}

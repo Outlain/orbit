@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,6 +25,7 @@ jobs:
       - name: Test Go, container persistence and cross-device settings
         run: |
           export ORBIT_BIND="$(getent ahostsv4 localhost | awk 'NR==1 {print $1}')"
+          sh -n install/install.sh
           docker compose -f deploy/compose.yaml config --quiet
           docker build --pull -t orbit:local -f deploy/Dockerfile .
           ORBIT_BROWSER_TEST=1 sh deploy/smoke.sh orbit:local
@@ -48,13 +49,13 @@ jobs:
         shell: bash
         run: |
           version=$(cat VERSION)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]
           if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
             echo "v$version is already tagged. No publication needed."
           else
             echo "tag=v$version" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish the versioned image and tag the tested source
+      - name: Build tested agent binaries and publish the versioned image
         if: steps.version.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,14 +66,13 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io >/dev/null' EXIT
           docker buildx create --use --driver docker-container
+          docker buildx build --target agent-files --output "type=local,dest=$RUNNER_TEMP/agents" -f deploy/Dockerfile .
+          (cd "$RUNNER_TEMP/agents" && sha256sum --strict -c SHA256SUMS)
           docker buildx build --platform linux/amd64,linux/arm64 --push \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.version=$TAG" \
             -t "$image" -f deploy/Dockerfile .
           docker buildx imagetools inspect "$image"
-          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
-            -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
-
       - name: Verify the public image without credentials
         shell: bash
         run: |
@@ -88,3 +88,25 @@ jobs:
           git archive "$revision" frontend | tar -x -C "$snapshot"
           cd "$snapshot"
           sh "$GITHUB_WORKSPACE/deploy/smoke.sh" "$image"
+      - name: Publish verified collectors and tag the tested source
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          options=()
+          if [[ "$TAG" = *-beta.* ]]; then options+=(--prerelease); fi
+          base="https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs"
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Install the [dashboard]($base/INSTALLATION.md) from \`ghcr.io/outlain/orbit:$TAG\` and follow the [instructions for each node VM]($base/NODE-SETUP.md).
+          Download the matching Linux agent, install.sh and SHA256SUMS together. Check the installer and agent before installation.
+          Read the [security model]($base/SECURITY.md) and [backup guide]($base/BACKUP.md) before deployment. This release is intended for private networks.
+          NOTES
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Orbit $TAG" \
+            "${options[@]}" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/agents/*
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir verify-release
+          cd verify-release
+          sha256sum --strict -c SHA256SUMS
+          cmp SHA256SUMS "$RUNNER_TEMP/agents/SHA256SUMS"

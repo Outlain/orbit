@@ -1,10 +1,10 @@
 # Reading the dashboard
 
-Start with **All nodes** to see a combined view. Select a coin to inspect its peers, storage and recent blocks or ledgers. **Insights** contains additional simulated statistics. All node readings are illustrative in v0.2.0.
+Start with **All nodes** to see a combined view. Select a node to inspect its peers, available storage readings and recent blocks or validated ledgers. **Live** uses collector reports. **Manage → History** shows saved minute summaries. **Simulation** has three example nodes and can replay outages and validation. Check the mode before interpreting a reading.
 
 ## What syncs
 
-Open **Settings** using the gear in the header. On the Go dashboard each change saves automatically to the server. **Synced** confirms that the last edit was saved and the browser has a connection for updates. All signed-in devices share one profile. If two people change the same setting, the last saved value wins. Separate settings merge.
+Open **Settings** using the gear in the header. On the Go dashboard each change saves automatically to the server. **Synced** confirms that the last edit was saved and the browser has a connection for updates. All signed-in devices share one profile per mode. Live and Simulation save independently. If two people change the same setting, the last saved value wins. Separate settings merge.
 
 | Group | Shared choices |
 | --- | --- |
@@ -22,17 +22,17 @@ Opening `frontend/index.html` directly uses local storage where available. A sta
 
 - Switch between **Globe** and **Flat map** beside the view controls or in Settings. The flat map shows all longitudes at its initial zoom. Zoom in to pan. Reset restores framing. The globe supports dragging, a back-and-forth swing or continuous eastward or westward rotation.
 - Overview land color and route color are independent. Choose one line color or a color for each node. A single-node page adopts its coin color. Satellite, boat and island artwork follows the land color.
-- White pins mark simulated origins. Other endpoints and moving dots use their route color in both directions. A diamond marks a country estimate. Peers without even a country remain in **Connections** under **Unlocated**.
+- White pins mark the current visual origins. Other endpoints and moving dots use their route color in both directions. A diamond marks a country estimate. Peers without even a country remain in **Connections** under **Unlocated**.
 - Tor and I2P use symbolic satellites, islands or labeled boats. Both use the same dashed or solid line preference. Select a symbol to open its filtered connections. Symbols appear only when that network has peers.
 
 ## Traffic
 
 A dot moving toward a white pin represents received bytes. A dot moving away represents sent bytes. The connection's inbound or outbound label records who initiated it. Either direction can carry traffic on any connection.
 
-Each polling interval groups simulated activity by connection and direction. The default is 250 ms. A burst can become one dot. Change the interval in Settings, or choose **Compare** to see the choices above the map. A fixed or volume-based size and an independent travel speed affect the drawing. Globe rotation has its own speed.
+Each polling interval groups activity by connection and direction. In Live, Orbit animates differences between successive reported totals. It skips missing counters, first readings and resets. Some daemons only expose totals. These cannot animate individual peers. The default is 250 ms. A burst can become one dot. Change the interval in Settings, or in Simulation choose **Compare** to see the choices above the map. A fixed or volume-based size and an independent travel speed affect the drawing. Globe rotation has its own speed.
 
 ## Origins and validation
 
-One shared origin is the starting point. Try separate origins, select a preferred address family or split the view. A temporary lookup failure can keep a recent position before switching to a configured fallback. Those controls have no effect on a real VPN. Tor and I2P attach to a visual origin without claiming an underlying address family.
+In Live, mount a [local database](INSTALLATION.md#6-place-live-connections-on-the-map) for direct peers. Choose fallback cities and optionally enable [address checks](../install/README.md) on the agents. Simulation has its own example locations. One shared origin is the starting point. Try separate origins, select a preferred address family or split the view. A temporary lookup failure can keep a recent position before switching to a configured fallback. Those controls have no effect on a real VPN. Tor and I2P attach to a visual origin without claiming an underlying address family.
 
-On a node page, the newest block or ledger appears in a horizontal strip. **Replay validation** repeats a visual effect without changing the chain. Scroll to inspect older items and return to the newest edge to follow subsequent updates. The simulation does not verify transactions or perform mining.
+On a node page, the newest block or ledger appears in a horizontal strip. In Live, a new reported tip triggers an animation. It represents the observed update. The node performs verification. In Simulation, **Replay validation** repeats a visual effect without changing the chain. Scroll to inspect older items and return to the newest edge to follow subsequent updates. The simulation does not verify transactions or perform mining.

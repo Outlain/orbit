@@ -1,35 +1,30 @@
-# Encrypted backup and restore
+# Encrypted backup and recovery
 
-**Built-in encrypted archives are planned.** For v0.2.0, use your existing protected backup system to copy the entire persistent volume while the dashboard is stopped. Run `docker compose stop`, take an encrypted volume or VM backup, then run `docker compose start`. Include the volume holding `/data` if it is outside the VM backup. Protect any custom TLS files separately.
+**Manage → Backups** exports one encrypted `.age` file from the running dashboard. Keep it private. Losing both the archive passphrase and the original installation makes recovery from that archive impossible.
 
-For a restore, stop Orbit and restore that directory on an isolated instance of the same version. Preserve ownership and owner-only permissions on the key and certificate. Start one instance, verify the HTTPS fingerprint, sign in and check saved settings before putting it back in use. Treat copies as sensitive. Rotate exposed access keys and replace exposed certificate keys. Downloading source or pulling an image does not back up the volume.
+## Export
 
-The standalone simulation uses browser storage and has no built-in export. The sections below describe the future live backup format.
+1. Sign in. Open **Manage → Backups**.
+2. Enter your current dashboard key again. Choose a separate, strong and unique backup passphrase of at least 16 characters, and save it in a password manager.
+3. Choose whether to include history. Select **Download encrypted backup** and confirm the download finished. Store a copy off the dashboard machine, separate from the passphrase.
+4. Test recovery on an isolated fresh dashboard. Record when you took the backup. Retire obsolete archives according to your own retention policy.
 
-## What a live backup should contain
+Orbit reads a consistent logical SQLite snapshot, compresses it in memory and encrypts the archive through [age](https://pkg.go.dev/filippo.io/age) with a passphrase recipient. Export operations run one at a time. This beta limits archives to 64 MiB encrypted and 256 MiB uncompressed. Allow spare memory for encryption and recovery. If a large export fails, try excluding history.
 
-| Include | Exclude |
+| Included | Managed separately |
 | --- | --- |
-| Settings, node IDs, account records and display preferences | Active login sessions, invitations and temporary tokens |
-| Collector registrations, revocations and internal issuer material needed to preserve trust | Collector private keys and node API credentials |
-| Archive and database schema versions | Wallets, blockchain files, live peer lists and raw traffic |
-| Optional historical summaries | External secrets managed outside Orbit |
+| Simulation and live settings | Dashboard key and browser HTTPS certificate |
+| Collector names, public key references, overrides and revocations | Local collector private identities and configurations |
+| The internal collector CA and its signing key | Wallets, node credentials and blockchain files |
+| Optional retained minute summaries | Browser sessions, pending invitations, live peer details and geolocation database |
 
-A recovery archive containing the internal issuer's signing key is sensitive even if it excludes statistics. Use a maintained authenticated encryption library and a password-based key derivation function. Store the recovery passphrase separately. A lost passphrase may make restoration impossible.
+## Restore onto a new server
 
-## Planned export flow
+1. Start the same beta on a separate **fresh volume**. Keep the collector port inaccessible to existing agents during recovery. Use a distinct Compose project name when testing a second installation. Never have two production issuers active for the same collectors.
+2. Verify the destination browser certificate and sign in using the **destination** dashboard key. Go directly to **Manage → Backups → Restore instead**. Changing settings or pairing a node makes this volume ineligible for restore.
+3. Select the encrypted archive. Provide the destination dashboard key and the original archive passphrase. Choose **Restore on this dashboard**. Authentication, format and content checks run before the database transaction can commit. A wrong passphrase, corrupted file or existing configuration stops recovery.
+4. Verify the restored settings and sample history. The destination keeps its own browser key and certificate. Restart the dashboard and check its logged collector CA fingerprint against your trusted record from the original server.
+5. All previously active collectors start **paused**. Compare the roster with your current records. Revoke any identities retired since the backup was made. Archived revocations remain in force. Restore local certificates, the MMDB file or any external configuration separately as needed.
+6. Stop the old production dashboard before switching addresses. Point the original local DNS name to the new VM or update the collector's dashboard URL. Restore restricted network access. Resume each trusted identity in **Manage → Nodes**, then compare its live measurements to its daemon. An expired or lost agent identity requires fresh pairing.
 
-1. Require administrator authentication and let the operator choose whether to include history.
-2. Create a consistent snapshot with SQLite's [online backup API](https://sqlite.org/backup.html) and capture the matching issuer and registration state. Avoid copying an open database file in isolation.
-3. Encrypt the archive and verify completion before making it available for download or moving it to a configured backup destination. Protect any temporary data and clean it up on failure.
-4. Keep a separate copy and test restoration on an isolated instance. Scheduled exports should use protected secret storage. Never commit archives or recovery secrets to source control.
-
-## Planned restore flow
-
-1. Start a clean dashboard with collector access blocked. Keep the old instance offline to avoid two active issuers with the same identity.
-2. Verify the archive's authenticity, supported format and database integrity in a staging area. Reject an incorrect passphrase or damaged archive before changing active state.
-3. Review registrations and account privileges. A backup can predate a revocation. Reconcile later revocations before accepting traffic and require fresh pairing for uncertain identities.
-4. Restore the service name or update local DNS. Install any externally managed browser certificate separately. Verify that the collector issuer and server identity are trusted and current.
-5. Reopen collector access, check each node's first fresh report and verify settings and history. Collectors with valid identities should reconnect automatically. Re-pair expired or untrusted collectors.
-
-If the signing key may have been exposed, establish a new trust chain and enroll collectors again. Restoring a compromised key would carry the compromise forward.
+For a separate VM or volume backup, stop Orbit before copying the whole data volume and protect that copy with encryption. A raw volume copy contains plaintext keys. The built-in export is manual. Schedule infrastructure backups separately if required.
