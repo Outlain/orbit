@@ -473,7 +473,10 @@ function drawBreakdown(total,all,unreported=0){
     if(!count)return
     const end=angle+count/(shown.length+unreported)*360
     const gap=Math.min(2,(end-angle)*.18)
-    const color=colors[i]||'#657089'
+    const color=!all&&i<4
+      ?['var(--accent)','color-mix(in srgb,var(--accent) 64%,white)',
+        'color-mix(in srgb,var(--accent) 70%,#080812)','color-mix(in srgb,var(--accent) 46%,#080812)'][i]
+      :colors[i]||'#657089'
     parts.push(color+' '+angle+'deg '+(end-gap)+'deg','#11121d '+(end-gap)+'deg '+end+'deg')
     keys.push('<button data-k="'+i+'"><i class="dot" style="--c:'+color+'"></i>'+name+'<b>'+fmt(count)+'</b></button>')
     angle=end

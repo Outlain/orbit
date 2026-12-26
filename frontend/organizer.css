@@ -52,3 +52,6 @@ dialog:has(#node-picker){width:min(510px,94vw);padding:clamp(16px,4.5vw,25px)}
   #node-picker select{font-size:14px}
   .node-editor{padding:9px}
 }
+@media(max-width:369px){
+  body:not(.live) #node-nav nav .coin{display:none}
+}

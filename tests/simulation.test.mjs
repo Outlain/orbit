@@ -145,3 +145,21 @@ test('a small touch nudge follows the newest block while a deliberate scroll sta
   assert.equal(atTip({ firstElementChild, scrollLeft: 5 }), true)
   assert.equal(atTip({ firstElementChild, scrollLeft: 120 }), false)
 })
+
+test('coastline bands preserve ordered boundaries at the date line and both hemispheres', () => {
+  const { landBands } = load('earth.js', 'landBands')
+  assert.ok(landBands.length >= 240)
+  for (const edges of landBands) {
+    assert.equal(edges.length % 2, 0)
+    assert.ok(edges.every((n, i) => n >= 0 && n <= 1440 && (!i || edges[i-1] < n)))
+  }
+  const isLand = (lon, lat) => {
+    const edges = landBands[Math.floor((90-lat)*landBands.length/180)]
+    return edges.filter(edge => edge <= (lon+180)*4).length % 2 === 1
+  }
+  assert.equal(isLand(-100, 40), true)
+  assert.equal(isLand(135, -25), true)
+  assert.equal(isLand(-30, 0), false)
+  assert.equal(isLand(179, 25), false)
+  assert.equal(isLand(-179, 25), false)
+})

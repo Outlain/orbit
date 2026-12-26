@@ -1,8 +1,18 @@
-# Testing Orbit v1.0.0-beta.2
+# Testing Orbit v1.0.0-beta.3
+
+The dashboard update passed 16 JavaScript tests, Go tests with the race detector across five packages and Go static analysis. Browser checks exercised the standalone simulation and a disposable dashboard, including settings shared between desktop and phone layouts.
+
+In Chromium, the overview and all three node pages were checked in both globe and flat map modes at three viewport widths. The narrowest was 320 CSS pixels. Checks covered high-density rendering, navigation and horizontal overflow. These were emulated screen sizes. Device-specific battery use and physical phone performance remain unmeasured.
+
+A local upgrade from the beta.2 Linux binary preserved both settings profiles and their revisions, the sign-in key, the browser certificate and the collector certificate authority. Signing in again after restart worked. The upgrade test used disposable data and no real nodes.
+
+See [Actions](https://github.com/Outlain/orbit/actions) for the container, publishing and download checks on each commit.
+
+## Earlier beta.2 checks
 
 This beta was exercised on Linux AMD64 with disposable databases, certificates and node data. Real-daemon trials used isolated test networks. No personal node configuration or production data is part of the repository.
 
-## Evidence from the release candidate
+### Beta.2 release candidate
 
 | Area | Result |
 | --- | --- |
@@ -17,7 +27,7 @@ This beta was exercised on Linux AMD64 with disposable databases, certificates a
 | Security and recovery | Tests included pairing, certificate renewal and revocation, session expiry on restart, redaction, invalid changes and counter resets. Encrypted restoration recovered both profiles, collector records and history. Tests rejected a wrong passphrase, a damaged archive and an attempt to restore over existing data. |
 | Packaging | Go built static Linux AMD64 and ARM64 dashboard and agent binaries. The [release workflow](../.github/workflows/release.yml) checks the container, anonymous image pull, release downloads and checksums. Consult [Actions](https://github.com/Outlain/orbit/actions) for the result on a particular commit. |
 
-## Browser bandwidth comparison
+## Browser bandwidth comparison from beta.2
 
 Two simultaneous authenticated readers received the same three native agents' reports during a 12-second local run. Each agent read 128 synthetic peer connections with changing counters in both directions. Bitcoin requested a 500 ms interval, Monero and XRP requested 250 ms. Measurements include the initial full roster and server-sent event framing. They exclude TLS and network overhead.
 

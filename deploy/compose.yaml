@@ -1,7 +1,7 @@
 name: orbit
 services:
   orbit:
-    image: ${ORBIT_IMAGE:-ghcr.io/outlain/orbit:v1.0.0-beta.2}
+    image: ${ORBIT_IMAGE:-ghcr.io/outlain/orbit:v1.0.0-beta.3}
     ports:
       - "${ORBIT_BIND:?Set ORBIT_BIND to the local address of the dashboard host}:${ORBIT_PORT:-8443}:8443"
       - "${ORBIT_BIND}:${ORBIT_COLLECTOR_PORT:-8444}:8444"

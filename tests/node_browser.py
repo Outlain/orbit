@@ -152,9 +152,37 @@ def check_live_nodes(desktop, mobile):
 
 
 def check_offline_nodes(browser):
-    context = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
+    context = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True,
+                                  is_mobile=True, device_scale_factor=3)
     page = context.new_page()
     page.goto(Path("frontend/index.html").resolve().as_uri())
+    # A phone keeps its native resolution in both projections. Reusing the
+    # same physical canvas across a resize or tab change must keep the camera
+    # and marker coordinates in CSS pixels.
+    assert page.evaluate("""() => canvas.width===canvas.clientWidth*3 &&
+        canvas.height===canvas.clientHeight*3 && surfaceScale(360,300,4)===3 &&
+        surfaceScale(1920,1080,3)**2*1920*1080<=3200001""")
+    page.locator("nav button").nth(2).click()
+    expect(page.locator("#origin-caption")).to_have_text("Amsterdam VPN")
+    page.locator("#demo").click()
+    for family in (0, 1):
+        page.locator(f"#test-city-{family}").select_option("missing")
+    expect(page.locator("#origin-caption")).to_have_text("Last known · Amsterdam")
+    page.locator("#skip-wait").click()
+    expect(page.locator("#origin-caption")).to_have_text("Fallback · London")
+    page.locator("#test-reset").click()
+    page.locator("#test-hide").click()
+    page.locator('[aria-label="Flat map"]').click()
+    expect(page.locator("#origin-caption")).to_be_empty()
+    page.set_viewport_size({"width": 320, "height": 760})
+    page.locator('[aria-label="Globe"]').click()
+    expect(page.locator("#origin-caption")).to_have_text("Amsterdam VPN")
+    page.wait_for_function("""() => globeLayer?.frame.width===canvas.clientWidth*3 &&
+        globeLayer.frame.height===canvas.clientHeight*3 && hits.length>0""")
+    assert page.evaluate("""() => document.body.scrollWidth<=320 &&
+        globeLayer.frame.data.some((v,i)=>i%4===3 && v>80)""")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator("nav button").first.click()
     browse(page)
     page.locator("#group-by").select_option("coin")
     edit(page, "BTC").locator(".node-tint").fill("#dd00bb")

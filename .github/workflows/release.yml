@@ -99,10 +99,10 @@ jobs:
           if [[ "$TAG" = *-beta.* ]]; then options+=(--prerelease); fi
           base="https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs"
           cat > "$RUNNER_TEMP/notes.md" <<NOTES
-          Group nodes by coin, origin or custom label. Search across installations, assign individual colors and choose which routes appear on the overview. The compact browser stream reduces repeated data. Existing beta.1 agents can keep running.
+          The globe and flat map now render at up to 3× resolution. See finer coastlines, clearer location labels and sharper block cards on phone and desktop. Existing beta.1 and beta.2 agents can keep running. Polling and traffic reporting are unchanged.
 
           Install the [dashboard]($base/INSTALLATION.md) from \`ghcr.io/outlain/orbit:$TAG\` and follow the [instructions for each node VM]($base/NODE-SETUP.md).
-          If you already run beta.1, follow the [dashboard upgrade steps]($base/INSTALLATION.md#upgrade-from-beta1). For new nodes, download the matching Linux agent, install.sh and SHA256SUMS together. Check the installer and agent before installation.
+          If you already run beta.1 or beta.2, follow the [dashboard upgrade steps]($base/INSTALLATION.md#upgrade-from-beta1-or-beta2). For new nodes, download the matching Linux agent, install.sh and SHA256SUMS together. Check the installer and agent before installation.
           Read the [security model]($base/SECURITY.md) and [backup guide]($base/BACKUP.md) before deployment. This release is intended for private networks.
           NOTES
           gh release create "$TAG" --target "$GITHUB_SHA" --title "Orbit $TAG" \

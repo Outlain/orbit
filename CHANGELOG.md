@@ -1,12 +1,19 @@
 # Changelog
 
+## v1.0.0-beta.3 — Sharper globe, flat map and blocks
+
+- Sharpen the globe and flat map on high-density screens. Use up to 3× resolution with a 3.2 megapixel target for large canvases. The new offline coastline bands supply finer dots and a smaller download.
+- Cache the sky, soften the atmosphere and draw a faint geographic grid. On individual globes, move a single origin into the uptime area. Keep separate pins and labels for split origins. Mark last-known and fallback locations in the single-origin caption.
+- Refine typography, coin badges and the connection chart. Give blocks a fine dot texture and keep their resting labels out of the rotating 3D layer.
+- [Upgrade the dashboard](docs/INSTALLATION.md#upgrade-from-beta1-or-beta2) without replacing or pairing beta.1 or beta.2 agents again. Polling, traffic reporting and the beta.2 settings format stay the same.
+
 ## v1.0.0-beta.2 — Organize and filter nodes
 
 - Group the node directory and overview by coin, primary map location or a custom label. Search by name, ticker, location or group. Large rosters use a compact tab bar.
 - Choose colors for individual instances of the same coin. Show or hide individual nodes and groups on the overview without interrupting monitoring.
 - Synchronize these settings between browsers within each mode and preserve them in encrypted backups. The offline simulator saves them locally.
 - Send updated counters and changed rows after an initial live roster. Keep the original full feed available for compatible clients. Restart animation baselines after missed updates.
-- Added [tests and measurements](docs/TESTING.md) and [upgrade instructions](docs/INSTALLATION.md#upgrade-from-beta1). Existing beta.1 collectors continue working. Back up the data volume before changing the dashboard image.
+- Added [tests and measurements](docs/TESTING.md) and [upgrade instructions](docs/INSTALLATION.md#upgrade-from-beta1-or-beta2). Existing beta.1 collectors continue working. Back up the data volume before changing the dashboard image.
 
 ## v1.0.0-beta.1 — Live node monitoring
 

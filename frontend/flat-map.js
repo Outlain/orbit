@@ -63,30 +63,27 @@ const worldMap={
       }
     }
     g.stroke()
-    // Fill rows at a regular screen pitch. Source samples are farther apart
-    // near the poles, so bridge only adjacent land cells on each latitude.
-    const step=Math.max(1.65,width/220)
+    // Sample the same coastline runs as the globe on a screen-aligned grid.
+    const step=Math.max(1.5,width/315)
     g.fillStyle=accent
-    let row,line,last,pitch,skip
-    for(let i=0;i<land.length;i+=2){
-      const lng=land[i],lat=land[i+1]
-      if(lat!==row){
-        row=lat
-        last=null
-        line=Math.round((this.project(0,lat)[1]-y)/step)
-        skip=line===Math.round((this.project(0,lat-1)[1]-y)/step)
-        pitch=width/360/Math.cos(lat*rad)*this.taper(lat/90)
-        g.globalAlpha=(.59+.15*Math.cos((lat-17)*rad*2))*(lat< -60?.43:1)
+    let previous
+    landBands.forEach((edges,i)=>{
+      const lat=90-(i+.5)*180/landBands.length
+      const line=Math.round((this.project(0,lat)[1]-y)/step)
+      if(line===previous)return
+      previous=line
+      const pitch=width*this.taper(lat/90)/1440
+      g.globalAlpha=(.64+.15*Math.cos((lat-17)*rad*2))*(lat< -60?.43:1)
+      g.beginPath()
+      for(let j=0;j<edges.length;j+=2){
+        const left=(edges[j]-720)*pitch/step,right=(edges[j+1]-720)*pitch/step
+        for(let col=Math.ceil(left);col<right;col++){
+          const a=x+col*step,b=y+line*step
+          g.moveTo(a+step*.29,b);g.arc(a,b,step*.29,0,tau)
+        }
       }
-      if(skip)continue
-      const a=this.project(lng,lat)[0]
-      const end=Math.round((a-x)/step)
-      const first=last!==null&&a-last<1.5*pitch?Math.round((last-x)/step)+1:end
-      for(let j=first;j<=end;j++){
-        g.beginPath();g.arc(x+j*step,y+line*step,step*.335,0,tau);g.fill()
-      }
-      last=a
-    }
+      g.fill()
+    })
     g.globalAlpha=1
   }
 }

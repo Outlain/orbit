@@ -44,82 +44,93 @@
   position:absolute;
   inset:0;
   display:block;
+}
+.validating .block-cube {
   transform-style:preserve-3d;
   transform-origin:50% 50% -50cqi;
-  transform:var(--rest);
+  animation:confirm var(--duration) both;
 }
 .block-face,.block-side,.block-top {
   position:absolute;
   inset:0;
   border:1px solid #ffffff26;
-  backface-visibility:visible;
-  border-radius:2px;
+  border-radius:1px;
 }
+/* Only rotate the faces during validation. At rest, draw the same silhouette
+   without a perspective transform so the type and dot grid stay pixel-sharp. */
 .block-side {
-  transform-origin:right;
-  transform:rotateY(-90deg);
-  background:linear-gradient(to right,#18191d,#49494f 94%,#59595d);
+  background:linear-gradient(to bottom,#6a6871,#2b2933 31%,#18171e 95%);
+  border-left:1px solid #fff3;
 }
 .block-top {
-  transform-origin:top;
-  transform:rotateX(-90deg);
-  background:linear-gradient(115deg,#585861,#858489 38%,#5c5b63);
+  background:
+    linear-gradient(to bottom,#fff2,#0002),
+    linear-gradient(110deg,#525158,#8e8c92 35%,#6e6d73 62%,#858287 88%,#57555b);
   border-top-color:#cac7d0;
 }
+.block-card:not(.validating) .block-top {
+  inset:2.8% 2.6% 91% .3%;
+  clip-path:polygon(7% 0,100% 0,97.6% 100%,0 100%);
+}
+.block-card:not(.validating) .block-side {
+  inset:2.8% 2.6% .5% 94.5%;
+  clip-path:polygon(0 6%,100% 0,100% 91%,0 100%);
+}
+.block-card:not(.validating) .block-face,.block-labels {inset:8.4% 4.9% .5% .3%}
+.validating .block-side {transform-origin:right;transform:rotateY(-90deg)}
+.validating .block-top {transform-origin:top;transform:rotateX(-90deg)}
 .block-face {
-  --fire:var(--accent);
-  --rim:color-mix(in srgb,var(--accent) 58%,white);
-  --smoke:color-mix(in srgb,var(--fire) 52%,transparent);
+  --glow:color-mix(in srgb,var(--accent) 49%,transparent);
+  --shade:color-mix(in srgb,var(--accent) 22%,#070413);
   isolation:isolate;
   display:flex;
   flex-direction:column;
   justify-content:flex-end;
   align-items:flex-start;
-  gap:4px;
+  gap:2.2cqi;
   overflow:hidden;
-  padding:7cqi 6cqi;
+  padding:6.4cqi 5.8cqi;
   border-color:#b7b6c15e #706e776e #635e7266 #9c9ba36e;
   box-shadow:inset 0 0 13cqi #000b,inset 0 0 2px #000;
   background:
-    linear-gradient(180deg,#0003,transparent 32%,#04030a26 55%,#030205ee 100%),
-    radial-gradient(circle at var(--light1),var(--rim) 0, var(--fire) 1%,var(--smoke) 6%,transparent 16%),
-    radial-gradient(circle at var(--light2),var(--fire),var(--smoke) 5%,transparent 18%),
-    radial-gradient(circle at var(--light3),var(--smoke),transparent 12%),
-    radial-gradient(circle at var(--light4),var(--fire),transparent 9%),
-    radial-gradient(ellipse at 45% 42%,color-mix(in srgb,var(--fire) 43%,#040208),#07050a 91%);
+    radial-gradient(circle at var(--light1),var(--glow),transparent 14%),
+    radial-gradient(circle at var(--light2),var(--accent),var(--glow) 7%,transparent 29%),
+    radial-gradient(circle at var(--light3),var(--glow),transparent 23%),
+    radial-gradient(circle at var(--light4),var(--glow),transparent 13%),
+    radial-gradient(ellipse at 48% 37%,var(--shade) 8%,#08060f 77%);
 }
-.block-face::before,.block-face::after {
+.block-face::before,.block-back::after {
   content:"";
   position:absolute;
   pointer-events:none;
   inset:0;
-  z-index:-1;
-}
-.block-face::before {
-  background:linear-gradient(0deg,#04030aed,transparent 60%),var(--tiles) center/cover;
+  background:
+    linear-gradient(180deg,#03020c66,transparent 25%,#03020c33 48%,#06050bf2 85%),
+    radial-gradient(circle,#09051cb8 13%,transparent 45%) center / 2.5px 2.5px;
   box-shadow:inset 0 0 1.1cqi #0a070c;
 }
+.block-face::before {z-index:-1}
 .block-height {
-  font-size:clamp(16px,11.7cqi,25px);
-  line-height:1.1;
+  font-size:clamp(16px,11cqi,24px);
+  line-height:1.09;
   letter-spacing:-.035em;
-  font-weight:590;
+  font-weight:485;
   color:#f8f7ff;
 }
 .block-meta {
-  line-height:1.3;
-  font-size:clamp(12px,8cqi,15px);
+  line-height:1.2;
+  font-size:clamp(12px,7.5cqi,15px);
   color:#cdcbd6;
-  letter-spacing:-.01em;
+  letter-spacing:-.02em;
+  white-space:nowrap;
 }
 
 .block-card:hover{filter:none}
 .block-card:hover .block-face{border-color:var(--accent);filter:brightness(1.13)}
 .block-track{user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
 .block-track.dragging,.block-track.dragging button{cursor:grabbing}
-.block-face,.block-back{-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.block-face{transform:translateZ(.15px)}
-.block-meta{white-space:nowrap;letter-spacing:-.025em}
+.validating .block-face,.block-back{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.validating .block-face{transform:translateZ(.15px)}
 .block-height,.block-meta{text-shadow:0 1px 4px #000}
 .block-back{
   display:none;position:absolute;inset:0;overflow:hidden;
@@ -128,17 +139,17 @@
   box-shadow:inset 0 0 12px #0009;
 }
 .validating .block-back{display:block}
-.block-back:before,.block-back:after{
-  content:"";position:absolute;inset:0;pointer-events:none
-}
 .block-back:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(125deg,transparent 33%,var(--accent) 46%,#fff 49%,var(--accent) 51%,transparent 65%) 150% 0 / 290% 120%,
     repeating-radial-gradient(ellipse at 91% 109%,transparent 0% 2%,color-mix(in srgb,var(--accent) 35%,transparent) 2.5% 2.8%,transparent 3.1% 4.6%);
   opacity:.75;mask-image:linear-gradient(20deg,transparent 14%,black 59%,transparent 99%);
 }
-.block-back:after{background:linear-gradient(0deg,#06050bf7,transparent 56%)}
+/* Keep validation text out of the 3D layer, fading it away before the flip. */
+.block-labels{display:none;position:absolute;border:1px solid transparent;pointer-events:none}
+.validating .block-labels{display:block;animation:reveal-labels var(--duration) both}
 .block-caption{
-  position:absolute;z-index:1;bottom:7cqi;left:6cqi;display:grid;gap:4px;text-shadow:0 1px 6px #000;
+  position:absolute;bottom:6.4cqi;left:5.8cqi;display:grid;gap:2.2cqi;text-shadow:0 1px 6px #000;
 }
 .block-state{
   position:absolute;z-index:2;right:6cqi;top:6cqi;display:flex;align-items:center;gap:5px;
@@ -149,7 +160,6 @@
 .done{color:#78ffd0;background:#05271e;opacity:0}
 .done svg{width:1.1em;height:1.1em;stroke-width:2.6}
 .validating{z-index:1}
-.validating .block-cube{animation:confirm var(--duration) both}
 .validating .block-back:before{animation:shimmer 1.3s linear infinite}
 .validating .busy:before{animation:turn .82s linear infinite}
 .validating .busy{animation:checking var(--duration) step-end both}
@@ -158,6 +168,10 @@
 .block-track.insert .block-card:not(:first-child){animation:make-room .75s cubic-bezier(.2,.85,.18,1)}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes shimmer{to{background-position:-35% 0,0 0}}
+@keyframes reveal-labels{
+  0%,12%,68%,100%{opacity:0}
+  19%,62%{opacity:1}
+}
 @keyframes checking{0%{opacity:1}50%,100%{opacity:0}}
 @keyframes checked{0%{opacity:0}50%,100%{opacity:1}}
 @keyframes flash{
@@ -174,8 +188,10 @@
 }
 @media(prefers-reduced-motion:reduce){
   .validating .block-cube{animation-name:confirm-still}
+  .validating .block-labels{animation-name:labels-still;animation-timing-function:step-end}
   .validating .busy:before,.validating .block-back:before,.block-track.insert .block-card:not(:first-child){animation:none}
 }
+@keyframes labels-still{0%{opacity:1}66.01%,100%{opacity:0}}
 @keyframes confirm-still{
   0%,66%{transform:perspective(1800cqi) scale3d(.925,.89,.9) rotateX(-5deg) rotateY(-183deg)}
   66.01%,100%{transform:var(--rest)}

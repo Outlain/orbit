@@ -18,7 +18,7 @@ Orbit reads a consistent logical SQLite snapshot, compresses it in memory and en
 | The internal collector CA and its signing key | Wallets, node credentials and blockchain files |
 | Optional retained minute summaries | Browser sessions, pending invitations, live peer details and geolocation database |
 
-Beta.2 can read an encrypted beta.1 export. New grouping and visibility settings start at their defaults on those imports. Use beta.2 for recovery of beta.2 archives. Group names can reveal information about how you organize systems, so keep archives and dashboard access private.
+Beta.3 uses the same encrypted archive format as beta.2 and can restore exports from both beta.1 and beta.2. When importing from beta.1, grouping and visibility settings start at their defaults. Group names can reveal information about how you organize systems, so keep archives and dashboard access private.
 
 ## Restore onto a new server
 

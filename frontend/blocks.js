@@ -22,55 +22,42 @@ function refreshAges(n){
     if(el.textContent!==label)el.textContent=label
   })
 }
-// Each simulated height keeps a stable mosaic, size and transaction count.
-function tilePattern(kind,height){
+// Keep lighting and simulated block metadata stable across replays.
+function blockRandom(kind,height){
   let seed=(height+kind*12345)>>>0
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   for(let i=0;i<4;i++)random()
   return random
 }
 function blockData(n,height){
-  const random=tilePattern(n.i,height)
+  const random=blockRandom(n.i,height)
   const tx=[Math.floor(2200+random()*2700),Math.floor(24+random()*140),Math.floor(48+random()*220)][n.i]
   const size=n.i===0?(1.12+random()*.73).toFixed(2)+' MB':n.i===1?Math.round(3+tx*(1.6+random()*.5))+' KB':tx+' tx'
   return {tx,size,random}
 }
-function tiles(random){
-  const grid=Array.from({length:20},()=>new Array(20).fill(false))
-  const paths=['','','','','','']
-  for(let y=0;y<20;y++){
-    for(let x=0;x<20;x++){
-      if(grid[y][x])continue
-      let width=Math.min(1+Math.floor(Math.pow(random(),5)*4),20-x,20-y)
-      while(width>1&&grid.slice(y,y+width).some(row=>row.slice(x,x+width).some(Boolean)))width--
-      for(let i=y;i<y+width;i++)grid[i].fill(true,x,x+width)
-      let d=width*10-1.1
-      paths[Math.floor(random()**1.65*paths.length)]+='M'+(x*10)+' '+(y*10)+'h'+d+'v'+d+'h-'+d+'z'
-    }
-  }
-  const picture='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'+paths.map((p,i)=>'<path opacity="'+[.5,.27,.1,.08,.18,.28][i]+'" fill="'+(i>2?'white':'black')+'" d="'+p+'"/>').join('')+'</svg>'
-  return 'url("data:image/svg+xml,'+encodeURIComponent(picture)+'")'
-}
 function blockCard(n,height,report){
   const el=document.createElement('button'),ledger=n.ticker==='XRP',word=ledger?'Ledger':'Block'
   const {size,random,tx}=report
-    ?{size:hosted.live.blockLabel(report),random:tilePattern(n.kind,height)}
+    ?{size:hosted.live.blockLabel(report),random:blockRandom(n.kind,height)}
     :blockData(n,height)
   if(report)el.dataset.hash=report.hash
   el.className='block-card'
   el.dataset.height=height
   el.setAttribute('aria-label',word+' '+fmt(height)+' details')
-  el.style.setProperty('--tiles',tiles(random))
+  // Spread the lights across the surface, keeping the labels in shadow.
+  const offset=random()
   for(let i=1;i<=4;i++){
-    el.style.setProperty('--light'+i,Math.floor(random()*90+5)+'% '+Math.floor(random()*57+6)+'%')
+    const x=10+Math.floor(((offset+i*.62)%1)*80),y=16+Math.floor(random()*41)
+    el.style.setProperty('--light'+i,x+'% '+y+'%')
   }
   const title='<span class="block-height">'+fmt(height)+'</span>'
   el.innerHTML='<span class="block-cube" aria-hidden="true">'+
     '<span class="block-side"></span><span class="block-top"></span>'+
     '<span class="block-face">'+title+'<span class="block-meta">'+(size?size+' · ':'')+'<span class="block-age" data-height="'+height+'"></span></span></span>'+
-    '<span class="block-back"><span class="block-state busy">Validating…</span>'+
+    '<span class="block-back"></span></span>'+
+    '<span class="block-labels" aria-hidden="true"><span class="block-state busy">Validating…</span>'+
     '<span class="block-state done">'+icon('M5 12l4 4L20 5')+'Validated</span>'+
-    '<span class="block-caption">'+title+'<span class="block-meta">New '+word.toLowerCase()+'</span></span></span></span>'
+    '<span class="block-caption">'+title+'<span class="block-meta">New '+word.toLowerCase()+'</span></span></span>'
   if(report){
     el.querySelector('.block-age').dataset.time=report.time||''
     el.querySelector('.busy').textContent='Received'

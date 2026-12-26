@@ -1,6 +1,6 @@
 # What each Orbit collector reads
 
-**v1.0.0-beta.2** includes Go adapters for Bitcoin Core, Monero and XRP Ledger. See [the installation guide for each node](NODE-SETUP.md) for pairing and configuration. This page explains the readings and their limits.
+**v1.0.0-beta.3** includes Go adapters for Bitcoin Core, Monero and XRP Ledger. See [the installation guide for each node](NODE-SETUP.md) for pairing and configuration. This page explains the readings and their limits.
 
 ## What runs beside a node
 

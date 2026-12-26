@@ -1,6 +1,6 @@
 # Orbit monitoring protocol
 
-This page describes the v1.0.0-beta.2 implementation. The [snapshot schema](../shared/node-snapshot.schema.json) has its own format version. See [the adapter reference](COLLECTOR.md) for what each daemon supplies.
+This page describes the v1.0.0-beta.3 implementation. The [snapshot schema](../shared/node-snapshot.schema.json) has its own format version. See [the adapter reference](COLLECTOR.md) for what each daemon supplies.
 
 ## Agent connection
 

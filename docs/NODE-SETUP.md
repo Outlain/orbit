@@ -1,4 +1,4 @@
-# Connect your node VMs to Orbit v1.0.0-beta.2
+# Connect your node VMs to Orbit v1.0.0-beta.3
 
 Install the [dashboard](INSTALLATION.md) once. Run the steps below separately on each node VM. Orbit monitors existing applications. If you have not installed those applications yet, use the [Bitcoin Core](https://bitcoincore.org/en/download/), [Monero](https://docs.getmonero.org/running-node/monerod-systemd/) or [XRP Ledger](https://xrpl.org/docs/infrastructure/installation) instructions first.
 
@@ -15,7 +15,7 @@ The **agent** is the Go collector. **RPC** means a program's built-in interface 
 
 Install only the collectors you use. For example, a dashboard with Bitcoin and Monero needs no XRP service. Add another instance later with a fresh name and pairing code. Use distinct dashboard names such as **Bitcoin primary** and **Bitcoin standby** so they are easy to find. Each registration keeps its own history, appearance and polling override.
 
-**Already paired on beta.1?** The dashboard upgrade is sufficient for all five improvements. Your collector can stay on beta.1. For a fresh install use the beta.2 files together. To refresh existing binaries, follow the download instructions below and use the [installer's upgrade option](../install/README.md#installer-actions) with each original instance name. Skip configuration and pairing for those instances.
+**Already paired on beta.1 or beta.2?** [Upgrade only the dashboard](INSTALLATION.md#upgrade-from-beta1-or-beta2). Leave your collectors running. For a fresh install use the beta.3 files together. To refresh existing binaries, follow the download instructions below and use the [installer's upgrade option](../install/README.md#installer-actions) with each original instance name. Skip configuration and pairing for those instances.
 
 ## 1. Prepare the network
 
@@ -30,8 +30,8 @@ These instructions target Debian-family Linux with systemd on AMD64 or ARM64. Yo
 
 ```sh
 umask 077
-mkdir orbit-install-beta2
-cd orbit-install-beta2
+mkdir orbit-install-beta3
+cd orbit-install-beta3
 uname -m
 ```
 
@@ -43,7 +43,7 @@ case "$(uname -m)" in
   aarch64|arm64) arch=arm64 ;;
   *) echo "Unsupported CPU architecture"; exit 1 ;;
 esac
-release=https://github.com/Outlain/orbit/releases/download/v1.0.0-beta.2
+release=https://github.com/Outlain/orbit/releases/download/v1.0.0-beta.3
 curl -fLSso install.sh "$release/install.sh"
 curl -fLSso "orbit-agent-linux-$arch" "$release/orbit-agent-linux-$arch"
 curl -fLSso SHA256SUMS "$release/SHA256SUMS"

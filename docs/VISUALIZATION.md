@@ -37,6 +37,8 @@ Opening `frontend/index.html` directly uses local storage where available. A sta
 
 ## Maps
 
+Orbit automatically renders both views at up to 3× resolution on high-density screens. It targets 3.2 megapixels on large canvases to limit drawing work. On an individual globe, look below uptime for the origin city. **Last known** marks a previous location during the wait period. **Fallback** marks your configured backup. Split origins and flat maps keep labels beside the pins.
+
 - Switch between **Globe** and **Flat map** beside the view controls or in Settings. The flat map shows all longitudes at its initial zoom. Zoom in to pan. Reset restores framing. The globe supports dragging, a back-and-forth swing or continuous eastward or westward rotation.
 - Overview land color and route color are independent. Choose one line color or a color for each node. A single-node page adopts its individual color when set and otherwise uses its coin color. Satellite, boat and island artwork follows the land color.
 - White pins mark the current visual origins. Other endpoints and moving dots use their route color in both directions. A diamond marks a country estimate. Peers without even a country remain in **Connections** under **Unlocated**.

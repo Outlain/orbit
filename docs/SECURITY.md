@@ -1,6 +1,6 @@
 # Security model
 
-Orbit v1.0.0-beta.2 is intended for a trusted private network. Keep both services behind a firewall. Limit 8443 to trusted browsers and 8444 to node machines. Do not expose the dashboard or a node's remote procedure call (RPC) interface to the internet. This beta has one shared administrator role and has not had an independent security audit.
+Orbit v1.0.0-beta.3 is intended for a trusted private network. Keep both services behind a firewall. Limit 8443 to trusted browsers and 8444 to node machines. Do not expose the dashboard or a node's remote procedure call (RPC) interface to the internet. This beta has one shared administrator role and has not had an independent security audit.
 
 ## Browser access
 

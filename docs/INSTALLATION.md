@@ -1,8 +1,8 @@
-# Install Orbit v1.0.0-beta.2
+# Install Orbit v1.0.0-beta.3
 
 Install **one Go dashboard** on the VM that will serve your phone and computers. One non-root Docker container includes the dashboard, simulation, collector service and SQLite database. After signing in, install one [agent on each node VM](NODE-SETUP.md). The collector installer supports Linux AMD64 and ARM64 with systemd. The Orbit dashboard does not install cryptocurrency daemons or modify your router.
 
-For an existing installation, follow [the beta.1 upgrade](#upgrade-from-beta1) or [the v0.2.0 migration](#upgrading-from-v020) before replacing anything.
+For an existing installation, follow [the beta.1 or beta.2 upgrade](#upgrade-from-beta1-or-beta2) or [the v0.2.0 migration](#upgrading-from-v020) before replacing anything.
 
 ## 1. Get the Compose file
 
@@ -13,7 +13,7 @@ docker version
 docker compose version
 mkdir orbit
 cd orbit
-curl -fsSLo compose.yaml https://raw.githubusercontent.com/Outlain/orbit/v1.0.0-beta.2/deploy/compose.yaml
+curl -fsSLo compose.yaml https://raw.githubusercontent.com/Outlain/orbit/v1.0.0-beta.3/deploy/compose.yaml
 ```
 
 This downloads the recipe for starting the published image. Keep the directory for future maintenance. Run the remaining Compose commands from it. With an existing source checkout, you can instead enter its `deploy` directory and use the included `compose.yaml`.
@@ -65,7 +65,7 @@ docker compose ps
 docker compose logs orbit
 ```
 
-The first command validates the configuration. Pull downloads `ghcr.io/outlain/orbit:v1.0.0-beta.2`. The third starts the service in the background. Check that it stays running. On first start it creates a persistent volume, a private dashboard key, a browser HTTPS certificate, the collector certificate authority and the database. The logs show two fingerprints. The HTTPS one identifies the browser service. The collector CA one identifies the issuer for node pairing.
+The first command validates the configuration. Pull downloads `ghcr.io/outlain/orbit:v1.0.0-beta.3`. The third starts the service in the background. Check that it stays running. On first start it creates a persistent volume, a private dashboard key, a browser HTTPS certificate, the collector certificate authority and the database. The logs show two fingerprints. The HTTPS one identifies the browser service. The collector CA one identifies the issuer for node pairing.
 
 On a client, open [https://orbit.home.arpa:8443/](https://orbit.home.arpa:8443/) or your chosen address. A self-signed certificate can trigger a warning because your browser does not yet know the issuer. View the certificate details and compare its **SHA-256 fingerprint** with the string printed by the trusted server console. Stop if they differ. If the device cannot show the fingerprint or accept a verified certificate, use the custom certificate option below.
 
@@ -133,18 +133,18 @@ docker compose ps
 
 A GitHub commit does not update a running VM. Each image version stays pinned until you change it. For rollback, use the older image with a compatible volume or restore the pre-upgrade copy.
 
-### Upgrade from beta.1
+### Upgrade from beta.1 or beta.2
 
-All five changes are in the dashboard. The collector protocol, systemd service, ports and data volume are unchanged. Keep your existing agents and pairings. New agents can use the [beta.2 downloads](NODE-SETUP.md#2-download-the-matching-release-on-each-node-vm).
+The visual improvements ship in the dashboard image. Beta.3 uses the same settings and backup formats as beta.2. The collector protocol, systemd service, ports and data volume are unchanged. Keep your existing agents and pairings. New agents can use the [beta.3 downloads](NODE-SETUP.md#2-download-the-matching-release-on-each-node-vm).
 
 1. On the dashboard VM, open your existing Compose directory. Save a [protected backup](BACKUP.md) before upgrading. Keep the previous image tag and a copy of the original volume for rollback. Once you save new preferences, beta.1 cannot read that newer settings format.
 2. Open `.env` with `nano .env`. Add or replace the following line, leaving the other settings intact.
 
 ```dotenv
-ORBIT_IMAGE=ghcr.io/outlain/orbit:v1.0.0-beta.2
+ORBIT_IMAGE=ghcr.io/outlain/orbit:v1.0.0-beta.3
 ```
 
-3. Use your existing Compose project. Check that the second command prints the beta.2 image. If you have a hardcoded image tag in your own Compose file or an override, change that tag as well before proceeding.
+3. Use your existing Compose project. Check that the second command prints the beta.3 image. If you have a hardcoded image tag in your own Compose file or an override, change that tag as well before proceeding.
 
 ```sh
 docker compose config --quiet
@@ -155,7 +155,7 @@ docker compose ps
 docker compose logs --tail 20 orbit
 ```
 
-4. Refresh each open browser and sign in again with the same key. Check that your existing collectors reconnect, inspect a saved history period, then try [grouping two nodes](VISUALIZATION.md#browse-and-organize-nodes). Existing nodes start with the original coin colors and all routes visible. A new collector starts visible even if other nodes were hidden.
+4. Refresh each open browser and sign in again with the same key. Check that your existing collectors reconnect, inspect a saved history period, then try [grouping two nodes](VISUALIZATION.md#browse-and-organize-nodes). Upgrading from beta.2 preserves your colors, groups and hidden routes. When upgrading from beta.1, nodes start with the original coin colors and all routes visible. A new collector starts visible even if other nodes were hidden.
 5. For rollback, stop the upgraded dashboard. Restore the original volume and image tag together. Do not have both server processes writing to the same volume.
 
 ### Upgrading from v0.2.0
@@ -163,11 +163,11 @@ docker compose logs --tail 20 orbit
 Stop Orbit and take a protected backup of the existing data volume and local configuration first. Keep the same Compose project name and volume. Download the beta Compose file to a separate file for review. The previous recipe publishes only the browser port. Changing the image tag alone will leave the agent port closed.
 
 ```sh
-curl -fsSLo compose.beta.yaml https://raw.githubusercontent.com/Outlain/orbit/v1.0.0-beta.2/deploy/compose.yaml
+curl -fsSLo compose.beta.yaml https://raw.githubusercontent.com/Outlain/orbit/v1.0.0-beta.3/deploy/compose.yaml
 diff -u compose.yaml compose.beta.yaml
 ```
 
-After reviewing differences, apply the new image and collector port to your local recipe, preserving custom settings. Update any explicit `ORBIT_IMAGE` override to `ghcr.io/outlain/orbit:v1.0.0-beta.2`. Run the pull and startup commands above. On first startup Orbit keeps your simulation preferences, sign-in key and browser certificate and creates a separate live profile. Check the two ports and sign in again. Roll back using the saved pre-upgrade volume and recipe if needed.
+After reviewing differences, apply the new image and collector port to your local recipe, preserving custom settings. Update any explicit `ORBIT_IMAGE` override to `ghcr.io/outlain/orbit:v1.0.0-beta.3`. Run the pull and startup commands above. On first startup Orbit keeps your simulation preferences, sign-in key and browser certificate and creates a separate live profile. Check the two ports and sign in again. Roll back using the saved pre-upgrade volume and recipe if needed.
 
 **Coming from v0.1.0** — Stop the old HTTP simulation when ready. Use the new Compose file, HTTPS port and named volume. The earlier browser's local preferences remain separate. Choose your preferences once on the new server. Orbit never uploads an old browser profile automatically.
 
@@ -209,4 +209,4 @@ Run `docker compose up -d` to recreate with the override. Orbit checks that the 
 
 ## Other ways to run
 
-For a completely offline simulation, open `frontend/index.html` in the [source archive](https://github.com/Outlain/orbit/archive/refs/tags/v1.0.0-beta.2.zip). This works independently of the server. For native Go, development builds and automated checks, see [backend instructions](../backend/README.md).
+For a completely offline simulation, open `frontend/index.html` in the [source archive](https://github.com/Outlain/orbit/archive/refs/tags/v1.0.0-beta.3.zip). This works independently of the server. For native Go, development builds and automated checks, see [backend instructions](../backend/README.md).

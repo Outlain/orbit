@@ -2,9 +2,9 @@
 
 **One private dashboard for Bitcoin Core, Monero and XRP Ledger nodes.** Watch measured peer activity on a globe or flat map, inspect recent blocks and validated ledgers, and compare the last 30 days of traffic. Use a phone or desktop to control the same dashboard.
 
-[Get v1.0.0-beta.2](https://github.com/Outlain/orbit/releases/tag/v1.0.0-beta.2) · [Install the dashboard](docs/INSTALLATION.md) · [Connect each VM](docs/NODE-SETUP.md) · [What was tested](docs/TESTING.md)
+[Get v1.0.0-beta.3](https://github.com/Outlain/orbit/releases/tag/v1.0.0-beta.3) · [Install the dashboard](docs/INSTALLATION.md) · [Connect each VM](docs/NODE-SETUP.md) · [What was tested](docs/TESTING.md)
 
-**Already running beta.1?** [Upgrade only the dashboard](docs/INSTALLATION.md#upgrade-from-beta1). Keep your existing agents, pairings and data volume. For a fresh install, start below.
+**Already running beta.1 or beta.2?** [Upgrade only the dashboard](docs/INSTALLATION.md#upgrade-from-beta1-or-beta2). Keep your existing agents, pairings and data volume. For a fresh install, start below.
 
 This is a **prerelease for trusted private networks**. One Go collector runs beside each node. It reads a fixed set of local monitoring calls and opens an outbound encrypted connection to Orbit. Keep wallets, node credentials and your own deployment files off GitHub.
 
@@ -21,7 +21,7 @@ This is a **prerelease for trusted private networks**. One Go collector runs bes
 The [public image](https://github.com/Outlain/orbit/pkgs/container/orbit) and native Linux agents support AMD64 and ARM64. No local compilation is needed.
 
 ```sh
-docker pull ghcr.io/outlain/orbit:v1.0.0-beta.2
+docker pull ghcr.io/outlain/orbit:v1.0.0-beta.3
 ```
 
 Pulling downloads the image. [Configure the two ports and data volume](docs/INSTALLATION.md) before starting it. Browser HTTPS defaults to 8443. Pairing and authenticated collector traffic use 8444. Each node VM needs only outbound access to that collector port.
@@ -43,7 +43,7 @@ The new [compact live stream](docs/PROTOCOL.md#compact-browser-stream) starts wi
 
 ## Try it without any nodes
 
-Download the [source archive](https://github.com/Outlain/orbit/archive/refs/tags/v1.0.0-beta.2.zip), extract it and open `frontend/index.html`. This offline option keeps preferences in the current browser where available. To serve it with a stable local address, run the following from the repository root.
+Download the [source archive](https://github.com/Outlain/orbit/archive/refs/tags/v1.0.0-beta.3.zip), extract it and open `frontend/index.html`. This offline option keeps preferences in the current browser where available. To serve it with a stable local address, run the following from the repository root.
 
 ```sh
 python3 -m http.server 8080 --bind localhost --directory frontend

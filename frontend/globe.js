@@ -1,15 +1,39 @@
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),tau=Math.PI*2,rad=Math.PI/180,rand=Math.random
 const dotDuration=1030
-let w,h,r,cx,cy,drag=null,stars=Array.from({length:210},()=>[rand(),rand(),rand()]),dots=[]
-for(let i=0;i<land.length;i+=2){let a=land[i]*rad,b=land[i+1]*rad;dots.push([Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)])}
+let w,h,r,cx,cy,drag=null
+const stars=Array.from({length:150},()=>[rand(),rand(),rand()])
+// Equal surface spacing, including at the poles. Project only the visible
+// hemisphere at draw time. One set of points serves every view and color.
+const dots=[]
+landBands.forEach((edges,i)=>{
+  const b=(90-(i+.5)*180/landBands.length)*rad
+  const cos=Math.cos(b),sin=Math.sin(b)
+  const pitch=1440/Math.max(1,Math.round(2*landBands.length*cos))
+  const offset=i%2 ? .25 : .75
+  for(let j=0;j<edges.length;j+=2){
+    const start=Math.ceil(edges[j]/pitch-offset)
+    for(let k=start;(k+offset)*pitch<edges[j+1];k++){
+      const a=((k+offset)*pitch/4-180)*rad
+      dots.push(cos*Math.sin(a),sin,cos*Math.cos(a))
+    }
+  }
+})
 const markerButtons=document.querySelectorAll('.private-marker')
+const originCaption=$('#origin-caption')
+// Native phone pixels, with mild supersampling on low-density monitors.
+// Limit the total surface, including at large window sizes and browser zoom.
+function surfaceScale(width,height,density){
+  return Math.min(3,Math.max(1.5,density),Math.sqrt(3200000/(width*height)))
+}
 function resize(){
-  const scale=Math.min(devicePixelRatio,2)
   const width=canvas.clientWidth,height=canvas.clientHeight
-  if(w===width&&h===height&&canvas.width===Math.round(w*scale))return
+  if(!width||!height)return
+  const scale=surfaceScale(width,height,window.devicePixelRatio||1)
+  const pixelsX=Math.round(width*scale),pixelsY=Math.round(height*scale)
+  if(w===width&&h===height&&canvas.width===pixelsX&&canvas.height===pixelsY)return
   w=width;h=height
-  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
-  ctx.setTransform(scale,0,0,scale,0,0)
+  canvas.width=pixelsX;canvas.height=pixelsY
+  ctx.setTransform(pixelsX/w,0,0,pixelsY/h,0,0)
   draw()
 }
 // These are visual anchors in open water, never coordinates for individual peers.
@@ -42,7 +66,7 @@ function placeMarkers(ocean,single){
   })
   return points
 }
-function circle(x,y,s,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,s,0,tau);ctx.fill()}
+function circle(x,y,s,color,c=ctx){c.fillStyle=color;c.beginPath();c.arc(x,y,s,0,tau);c.fill()}
 function glow(x,y,s,col){let g=ctx.createRadialGradient(x,y,0,x,y,s);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');circle(x,y,s,g)}
 function projectOrigins(){
   const homes=new Map()
@@ -97,12 +121,19 @@ function labelSpot(a,b,width,used){
 }
 function drawOrigins(homes,markers){
   const c=ctx,flat=routePrefs.projection==='map',used=[]
-  // Keep even the most crowded flat-view labels off selectable city markers.
+  // Keep the center clear on the single-origin globe. Separate origins
+  // retain their own callouts so each route still identifies its source.
+  const caption=view>=0&&!flat&&homes.size===1
+  const home=caption?homes.values().next().value:null
+  const tag=home?originTag(home.origins):''
+  const text=home?(tag?tag+' · '+home.city:home.city+(liveMode?'':' VPN'))+(home.far?' · far side':''):''
+  if(originCaption.textContent!==text)originCaption.textContent=text
   if(flat)for(const {x,y} of hits)used.push([x,y,4,3])
   for(const {a,b} of homes.values()){
-    glow(a,b,19,'#ffffffaf');circle(a,b,7,'#ffffff42');circle(a,b,4,'#fff')
+    glow(a,b,18,'#ffffff9c');circle(a,b,6.5,'#ffffff40');circle(a,b,3.8,'#fff')
     used.push([a,b,9,8])
   }
+  if(caption)return
   markers.forEach((point,i)=>{
     if(point&&!markerButtons[i].hidden)used.push([point[0],point[1]+8,36,34])
   })
@@ -110,10 +141,11 @@ function drawOrigins(homes,markers){
     const tools=w<430?120:154
     used.push([w-tools,h-25,tools,25])
   }
-  if(view>=0&&flat){
-    used.push([105,20,105,22],[w-69,28,69,25],[155,h-33,155,34])
+  if(view>=0){
+    used.push([85,21,85,21],[w-65,24,65,22],[130,h-31,130,32])
   }
-  c.font='500 12px Inter,sans-serif'
+  c.font=w<510?'530 12px Inter,sans-serif':'520 13px Inter,sans-serif'
+  c.lineWidth=1
   for(const {city,a,b,far,origins} of homes.values()){
     if(flat&&(a<0||a>w||b<0||b>h))continue
     const tag=originTag(origins)
@@ -123,13 +155,13 @@ function drawOrigins(homes,markers){
     const width=c.measureText(tag+title).width+18
     const [x,y]=labelSpot(a,b,width,used)
     used.push([x+width/2,y,width/2,12])
-    if(flat&&(Math.abs(y-b)>27||a<x||a>x+width)){
+    if(Math.abs(y-b)>27||a<x||a>x+width){
       c.beginPath();c.moveTo(a,b);c.lineTo(Math.max(x+8,Math.min(x+width-8,a)),y)
       c.lineWidth=1;c.strokeStyle=color+'80';c.stroke()
     }
     c.beginPath();c.roundRect(x,y-12,width,24,8)
-    c.fillStyle='#10121ef5';c.fill()
-    c.strokeStyle=color+'55';c.stroke()
+    c.fillStyle='#0d0e18ef';c.fill()
+    c.strokeStyle=color+'4d';c.stroke()
     c.fillStyle=color;c.fillText(tag,x+9,y+4)
     c.fillStyle='#fff';c.fillText(title,x+9+c.measureText(tag).width,y+4)
   }
@@ -137,15 +169,108 @@ function drawOrigins(homes,markers){
 function project(x,y){
   if(routePrefs.projection==='map')return worldMap.project(x,y)
   let a=(x-lon)*rad,b=y*rad,l=lat*rad,z=Math.cos(b)*Math.cos(a);return [cx+r*Math.cos(b)*Math.sin(a),cy-r*(Math.sin(b)*Math.cos(l)-z*Math.sin(l)),z*Math.cos(l)+Math.sin(b)*Math.sin(l)]}
+function drawGrid(c,accent){
+  // Break curves at the horizon instead of drawing across the hidden side.
+  function curve(x,y,dx,dy,count){
+    let visible=false
+    for(let i=0;i<=count;i++){
+      const [a,b,z]=project(x+dx*i,y+dy*i)
+      if(z>0){
+        if(visible)c.lineTo(a,b)
+        else c.moveTo(a,b)
+      }
+      visible=z>0
+    }
+  }
+  c.beginPath()
+  for(let x=0;x<360;x+=30)curve(x,-90,0,3,60)
+  for(let y=-60;y<=60;y+=30)curve(0,y,3,0,120)
+  c.lineWidth=.65;c.strokeStyle=accent+'19';c.stroke()
+}
+function drawAtmosphere(c,accent){
+  // A narrow rim, a dimmer night side and a wide atmospheric falloff
+  // leave the brighter route and traffic colors clear of the terrain.
+  const halo=c.createRadialGradient(cx,cy,r*.99,cx,cy,r*1.31)
+  halo.addColorStop(0,accent+'61')
+  halo.addColorStop(.09,accent+'34')
+  halo.addColorStop(.43,accent+'13')
+  halo.addColorStop(1,accent+'00')
+  circle(cx,cy,r*1.31,halo,c)
+  circle(cx,cy,r,'#05060d',c)
+  const light=c.createRadialGradient(cx-r*.27,cy-r*.43,0,cx,cy,r)
+  light.addColorStop(0,accent+'1c')
+  light.addColorStop(.78,accent+'05')
+  light.addColorStop(.955,accent+'11')
+  light.addColorStop(.995,accent+'48')
+  light.addColorStop(1,accent+'90')
+  circle(cx,cy,r,light,c)
+  c.strokeStyle=accent+'83';c.lineWidth=.78;c.stroke()
+}
+function drawSky(c){
+  c.clearRect(0,0,w,h)
+  for(const [x,y,t] of stars){
+    c.globalAlpha=t*.46
+    circle(x*w,y*h,t*.74,'#e9eaff',c)
+  }
+  c.globalAlpha=1
+}
+// Keep the background when rotating. Rasterize tiny antialiased dots in
+// one pass instead of submitting thousands of separate arcs every frame.
+let globeLayer
 function drawGlobe(c,accent){
-let halo=c.createRadialGradient(cx,cy,r*.94,cx,cy,r*1.34);halo.addColorStop(0,accent+'83');halo.addColorStop(.25,accent+'2a');halo.addColorStop(1,accent+'00');circle(cx,cy,r*1.34,halo)
-circle(cx,cy,r,'#070810')
-let g=c.createRadialGradient(cx-r*.26,cy-r*.34,r*.09,cx,cy,r);g.addColorStop(0,accent+'32');g.addColorStop(.77,accent+'10');g.addColorStop(.94,accent+'23');g.addColorStop(1,accent+'aa');circle(cx,cy,r,g)
-c.strokeStyle=accent+'9a';c.lineWidth=1;c.stroke()
-let s=Math.sin(lon*rad),co=Math.cos(lon*rad),t=Math.sin(lat*rad),u=Math.cos(lat*rad)
-c.fillStyle=accent
-for(let [x,y,z] of dots){let d=z*co+x*s,f=d*u+y*t;if(f<0)continue;let py=d*t-y*u,px=x*co-z*s;c.globalAlpha=Math.min(1,.33+f*.55-py*.25-px*.18);let size=Math.max(.85,r*.0108)*(.65+f*.35);c.fillRect(cx+px*r-size/2,cy+py*r-size/2,size,size)}
-c.globalAlpha=1
+  const width=canvas.width,height=canvas.height
+  const key=[width,height,w,h,cx,cy,r,accent].join(':')
+  if(globeLayer?.key!==key){
+    const sky=globeLayer?.sky||document.createElement('canvas')
+    if(sky.width!==width||sky.height!==height){sky.width=width;sky.height=height}
+    const skyCtx=sky.getContext('2d')
+    skyCtx.setTransform(c.getTransform())
+    drawSky(skyCtx)
+    drawAtmosphere(skyCtx,accent)
+    const old=globeLayer?.frame
+    const frame=old?.width===width&&old.height===height?old:c.createImageData(width,height)
+    globeLayer={key,sky,frame}
+  }
+  const {sky,frame}=globeLayer
+  if(globeLayer.lon!==lon||globeLayer.lat!==lat){
+    paintLand(frame,accent)
+    globeLayer.lon=lon;globeLayer.lat=lat
+  }
+  // Copy the transparent land layer at native pixel resolution, then
+  // place the cached lighting underneath without reading canvas pixels.
+  c.putImageData(frame,0,0)
+  c.globalCompositeOperation='destination-over'
+  c.drawImage(sky,0,0,w,h)
+  c.globalCompositeOperation='source-over'
+  drawGrid(c,accent)
+}
+function paintLand({width,height,data},accent){
+  const sx=width/w,sy=height/h
+  data.fill(0)
+  const rgb=parseInt(accent.slice(1),16),red=rgb>>16,green=(rgb>>8)&255,blue=rgb&255
+  const s=Math.sin(lon*rad),co=Math.cos(lon*rad),t=Math.sin(lat*rad),u=Math.cos(lat*rad)
+  const size=Math.max(.46,r*.00355)*sx
+  for(let i=0;i<dots.length;i+=3){
+    const x=dots[i],y=dots[i+1],z=dots[i+2]
+    const d=z*co+x*s,depth=d*u+y*t
+    if(depth<=0)continue
+    const px=x*co-z*s,py=d*t-y*u
+    const a=(cx+r*px)*sx-.5,b=(cy+r*py)*sy-.5
+    const radius=size*(.45+.55*depth)+.5
+    const light=84+depth*102-26*px-38*py
+    // Pixel centers in the outer one-pixel band get fractional coverage.
+    const left=Math.max(0,Math.ceil(a-radius)),right=Math.min(width-1,a+radius)
+    const bottom=Math.min(height-1,b+radius)
+    for(let j=Math.max(0,Math.ceil(b-radius));j<=bottom;j++){
+      const dy=j-b
+      for(let k=left;k<=right;k++){
+        const dx=k-a,alpha=light*Math.min(1,radius-Math.sqrt(dx*dx+dy*dy))
+        const index=(j*width+k)*4
+        if(alpha<=data[index+3])continue
+        data[index]=red;data[index+1]=green;data[index+2]=blue;data[index+3]=alpha
+      }
+    }
+  }
 }
 function draw(){
 if(!w||!h)return
@@ -153,12 +278,14 @@ const c=ctx,compact=w<510,accent=nodes[view]?.color||routePrefs.globe,single=vie
 const flat=routePrefs.projection==='map',ocean=routePrefs.markers!=='satellites'
 const hasSatellites=!ocean&&shown.some(p=>p.k===2||p.k===3)
 cx=w*(hasSatellites ? .455 : .5)
-cy=h*(single?.477:.473)
-const heightLimit=single?h*(compact?.416:h<510?.466:.458):(h-54)*.46
+cy=h*(single ? (compact ? .536 : .496) : .463)
+const heightLimit=single ? h*(compact ? .451 : .46) : (h-45)*.465
 r=Math.min(cx-8,heightLimit)*zoom
-c.clearRect(0,0,w,h);for(let [x,y,t] of stars){c.globalAlpha=t*.6;circle(x*w,y*h,t*.96,'#e9eaff')}c.globalAlpha=1
-if(flat)worldMap.draw(c,accent,single,hasSatellites)
-else drawGlobe(c,accent)
+if(flat){
+  globeLayer=null
+  drawSky(c)
+  worldMap.draw(c,accent,single,hasSatellites)
+}else drawGlobe(c,accent)
 const homes=projectOrigins()
 hits=[]
 const shared=!single&&routePrefs.mode==='single'
@@ -227,19 +354,22 @@ function route(p,i){
   p.path=[x,y,q,ty,color,a,b]
   c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(q,ty,x,y)
   const dashed=network&&routePrefs.privateLines!=='solid'
-  c.strokeStyle=color+(dashed||shared?'a6':'83')
-  c.lineWidth=compact?1:1.2
+  c.strokeStyle=color+(dashed||single?'bd':shared?'ab':'9c')
+  c.lineWidth=compact ? .88 : 1.05
   if(dashed)c.setLineDash([6,5])
   c.stroke()
   if(dashed)c.setLineDash([])
   if(key)links.set(key,p.path)
   if(network)return
-  glow(x,y,9,color+'88')
+  glow(x,y,single?11:8,color+'9e')
   if(p.countryOnly){
     const size=compact?6:7
     c.save();c.translate(x,y);c.rotate(Math.PI/4)
     c.fillStyle=color;c.fillRect(-size/2,-size/2,size,size);c.restore()
-  }else circle(x,y,compact?2.2:3,color)
+  }else{
+    circle(x,y,compact?3.65:4.4,color+'39')
+    circle(x,y,compact?1.95:2.45,color)
+  }
   hits.push({x,y,p})
 }
 shown.forEach(route)
@@ -337,6 +467,7 @@ canvas.onpointerup=e=>{
 }
 let prev=0,dotClock=0,spinPhase=0,spinOrigin=lon
 new ResizeObserver(resize).observe(canvas)
+window.addEventListener('resize',resize)
 resize()
 document.addEventListener('visibilitychange',()=>{prev=0})
 function frame(now){
